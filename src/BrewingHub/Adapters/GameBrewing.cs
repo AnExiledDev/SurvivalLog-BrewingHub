@@ -556,7 +556,7 @@ internal sealed class GameBrewing : IBrewGame
         {
             if (available[i] is not { } item) continue;
 
-            var ownerId = item._OwnerId_k__BackingField;
+            var ownerId = item.OwnerId;
             var isBag = ownerId == roleId;
 
             if (!IsBrewable(item, config)) continue;
@@ -605,7 +605,7 @@ internal sealed class GameBrewing : IBrewGame
         if (!row.CanBrew || row.Item == null) return null;
 
         var instanceId = item._InstanceId_k__BackingField;
-        var ownerId = item._OwnerId_k__BackingField;
+        var ownerId = item.OwnerId;
         var useTimes = item._UseTimes_k__BackingField;
         var maxUseTimes = item._MaxUseTimes_k__BackingField;
         var hoursLeft = row.Spoils ? item._StartTime_k__BackingField + item._TimeLeft_k__BackingField - hour : (double?)null;
