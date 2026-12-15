@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+- Fixed: on Survival Log 1.1.22650, the brewing screen could not see the food in your bag and home storage.
+- Made for Survival Log 1.1.22650.
+
 ## 0.3.3
 
 - A barrel set to "Brew again when collected" keeps the switch after you load a save or go on an expedition. Before, the switch stopped working, because the game gives every barrel a new id then.
