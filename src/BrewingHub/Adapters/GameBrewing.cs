@@ -253,7 +253,7 @@ internal sealed class GameBrewing : IBrewGame
 
     /// <summary>
     /// Every bottle of the drink in the bag goes to a home storage that already holds that drink, so a collected barrel
-    /// ends up beside the earlier ones. Returns the place and how many bottles went, or null when none holds it or the
+    /// ends up beside the earlier ones. Bottles the player locked stay in the bag. Returns the place and how many bottles went, or null when none holds it or the
     /// game refused.
     /// </summary>
     public (string Place, int Bottles)? PutAway(int drinkId)
@@ -289,7 +289,7 @@ internal sealed class GameBrewing : IBrewGame
 
             for (var i = 0; held != null && i < held.Count; i++)
             {
-                if (held[i] is { } item && item.ItemConfigId == drinkId) stacks.Add((item.InstanceId, item.ItemCount));
+                if (held[i] is { } item && item.ItemConfigId == drinkId && !item.Locked) stacks.Add((item.InstanceId, item.ItemCount));
             }
 
             foreach (var (id, count) in stacks)
@@ -542,7 +542,8 @@ internal sealed class GameBrewing : IBrewGame
     /// Brewable food the player can reach: their bag and every home storage the game counts for building costs,
     /// skipping storage the game keeps out of that pool, anything already in a barrel, and every stove's pot: taking food
     /// out of a cooking pot makes the game stop that stove (Cooking_RunningState.Update, CancelCookingByIngredientLost).
-    /// The game lists the bag first, then the storages; the storages are kept for the reads in between.
+    /// The game lists the bag first, then the storages; the storages are kept for the reads in between. Food the player
+    /// locked in the bag is left out, as the game leaves it out when it fills a recipe.
     /// </summary>
     private List<Core.Stack> ReadStock(ItemManager items, ConfigManager config, long roleId, int hour, Places places)
     {
@@ -561,6 +562,7 @@ internal sealed class GameBrewing : IBrewGame
 
             if (!IsBrewable(item, config)) continue;
             if (!isBag && places.IsSetApartOrBarrel(ownerId)) continue;
+            if (item.Locked) continue;
             if (StackOf(item, config, hour, places.Name(ownerId)) is not { } stack) continue;
 
             stock.Add(stack);
@@ -571,7 +573,7 @@ internal sealed class GameBrewing : IBrewGame
         return stock;
     }
 
-    /// <summary>The brewable food in the bag as it is now; the game lists the bag before the storages, so the storages follow it.</summary>
+    /// <summary>The brewable food in the bag as it is now, less what the player locked; the game lists the bag before the storages, so the storages follow it.</summary>
     private List<Core.Stack> ReadBag(ItemManager items, ConfigManager config, long roleId, int hour, Places places)
     {
         var stock = new List<Core.Stack>();
@@ -580,7 +582,7 @@ internal sealed class GameBrewing : IBrewGame
 
         for (var i = 0; held != null && i < held.Count; i++)
         {
-            if (held[i] is { } item && StackOf(item, config, hour, bag) is { } stack) stock.Add(stack);
+            if (held[i] is { Locked: false } item && StackOf(item, config, hour, bag) is { } stack) stock.Add(stack);
         }
 
         return stock;

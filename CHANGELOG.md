@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.5
+
+- Food you locked in your bag stays out of the barrels, and bottles you locked stay in your bag when the rest are put away.
+- Made for Survival Log 1.1.22650.
+
 ## 0.3.4
 
 - Fixed: on Survival Log 1.1.22650, the brewing screen could not see the food in your bag and home storage.
