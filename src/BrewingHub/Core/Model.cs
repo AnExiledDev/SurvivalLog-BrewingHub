@@ -6,7 +6,9 @@ namespace BrewingHub.Core;
 /// <summary>
 /// The barrel's rules as the game reads them, talents included: the two quality lines, satiety per bottle, the bottle
 /// cap, and the hours a brew takes (a base, more per satiety, a cap, and the brewing speed talent's cut). A brew
-/// starts once the barrel holds one bottle's worth of satiety.
+/// starts once the barrel holds one bottle's worth of satiety. AgedRatio is the aged brew plan card's bonus, 0 when
+/// the player has none or used it: the next brew that matches no recipe comes out one drink better and takes that
+/// much longer. Recipes are the brew recipe table in the order the game checks it.
 /// </summary>
 public sealed record Rules(
     double Low,
@@ -16,12 +18,108 @@ public sealed record Rules(
     double HourBase,
     double HourPerSatiety,
     double HourMax,
-    double SpeedCut)
+    double SpeedCut,
+    double AgedRatio = 0,
+    IReadOnlyList<BrewRecipe>? Recipes = null)
 {
     /// <summary>The values the game ships with and falls back to (Brew_* global settings, no talents).</summary>
     public static readonly Rules Shipped = new(0, 0.5, 25, 9, 24, 0.48, 168, 0);
 
     public double Capacity => MaxBottles * PerBottle;
+}
+
+/// <summary>
+/// A row of the brew recipe table (game 1.2): a barrel that holds only foods from its groups makes the recipe's drink
+/// instead of a drink by quality, with its own satiety per bottle (talent included), bottle cap and hours. With
+/// RequireBoth it needs at least one food from each group. Hours stay the barrel's when HourMax is 0.
+/// </summary>
+public sealed record BrewRecipe(
+    int ProductId,
+    IReadOnlySet<int> GroupA,
+    IReadOnlySet<int> GroupB,
+    bool RequireBoth,
+    double PerBottle,
+    int MaxBottles,
+    double HourBase,
+    double HourPerSatiety,
+    double HourMax)
+{
+    /// <summary>Furniture.IsBrewRecipeSatisfied: every food in the barrel is in a group, and both groups when it asks for both.</summary>
+    public bool Matches(ItemCounts items)
+    {
+        if (ProductId <= 0 || items.IsEmpty) return false;
+
+        var hasA = false;
+        var hasB = false;
+
+        foreach (var id in items.Ids)
+        {
+            var inA = GroupA.Contains(id);
+            var inB = GroupB.Contains(id);
+
+            if (!inA && !inB) return false;
+
+            hasA |= inA;
+            hasB |= inB;
+        }
+
+        return !RequireBoth || (hasA && hasB);
+    }
+}
+
+/// <summary>How many of each item a mix holds; items with none left drop out.</summary>
+public sealed class ItemCounts
+{
+    public static readonly ItemCounts Empty = new(Array.Empty<(int, int)>());
+
+    private readonly (int Id, int Count)[] _counts;
+
+    private ItemCounts((int Id, int Count)[] counts) => _counts = counts;
+
+    public bool IsEmpty => _counts.Length == 0;
+
+    public static ItemCounts Of(IEnumerable<Stack> stacks)
+    {
+        var items = Empty;
+
+        foreach (var stack in stacks) items = items.Add(stack.ItemId, stack.Count);
+
+        return items;
+    }
+
+    public IEnumerable<int> Ids
+    {
+        get
+        {
+            foreach (var (id, _) in _counts) yield return id;
+        }
+    }
+
+    public ItemCounts Add(int id, int n)
+    {
+        if (n == 0) return this;
+
+        var list = new List<(int Id, int Count)>(_counts.Length + 1);
+        var found = false;
+
+        foreach (var (itemId, count) in _counts)
+        {
+            if (itemId != id)
+            {
+                list.Add((itemId, count));
+
+                continue;
+            }
+
+            found = true;
+
+            if (count + n > 0) list.Add((itemId, count + n));
+        }
+
+        if (!found && n > 0) list.Add((id, n));
+
+        return new ItemCounts(list.ToArray());
+    }
 }
 
 /// <summary>

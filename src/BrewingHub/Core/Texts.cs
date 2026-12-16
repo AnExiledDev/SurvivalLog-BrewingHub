@@ -64,6 +64,7 @@ public static class Texts
         ("addFood", new("add food to see the drink", "放入食材后显示酿出的酒")),
         ("nextAt", new("{0} at {1}", "{1} 起为{0}")),
         ("best", new("best drink", "最好的酒")),
+        ("makes", new("makes {0}", "酿成{0}")),
         ("over", new("over {0} satiety", "共 {0} 饱腹")),
         ("wasted", new("{0} satiety is left over", "{0} 饱腹装不满一瓶")),
         ("moreFills", new("add {0} more for bottle {1}", "再加 {0} 可装满第 {1} 瓶")),

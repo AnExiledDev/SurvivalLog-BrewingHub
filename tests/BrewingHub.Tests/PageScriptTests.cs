@@ -64,6 +64,21 @@ public class PageScriptTests
     }
 
     [Fact]
+    public void A_barrel_that_matches_a_brew_recipe_names_that_drink_and_its_bottle_size()
+    {
+        var game = Stocked();
+
+        game.Rules = game.Rules with { Recipes = new[] { new BrewRecipe(301, new HashSet<int> { Berry }, new HashSet<int>(), false, 40, 9, 24, 0.2, 72) } };
+        game.A.Contents.Add(S(7, Berry, 3, owner: BarrelA));
+
+        var page = Opened(game);
+
+        Assert.Contains("makes Punch", page.Text("shown('#bhQuality')"));
+        Assert.DoesNotContain("best drink", page.Text("shown('#bhQuality')"));
+        Assert.Contains("needs 40 satiety to start", page.Text("shown('#bhQuality')"));
+    }
+
+    [Fact]
     public void The_drink_lines_come_back_after_the_game_rewrites_its_labels()
     {
         var page = Opened(Stocked());

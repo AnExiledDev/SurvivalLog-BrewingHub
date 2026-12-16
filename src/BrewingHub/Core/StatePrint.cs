@@ -23,6 +23,8 @@ public static class StatePrint
         print.Add(rules.HourPerSatiety);
         print.Add(rules.HourMax);
         print.Add(rules.SpeedCut);
+        print.Add(rules.AgedRatio);
+        print.Add(rules.Recipes?.Count ?? 0);
         print.Add(cellar.CanSplit ? 1 : 0);
         print.Add(extras.IsSpoilingFirst ? 1 : 0);
         print.Add(cellar.OpenId ?? long.MinValue);

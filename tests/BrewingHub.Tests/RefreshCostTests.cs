@@ -398,6 +398,8 @@ public class RefreshCostTests
             ("another barrel finished", game => game.Barrels[1].Done(Wine, 4), null),
             ("another barrel open", game => game.OpenId = BarrelB, null),
             ("a setting", game => game.Rules = game.Rules with { PerBottle = game.Rules.PerBottle + 1 }, null),
+            ("the aged brew card", game => game.Rules = game.Rules with { AgedRatio = 0.5 }, null),
+            ("a brew recipe", game => game.Rules = game.Rules with { Recipes = new[] { new BrewRecipe(900, new HashSet<int> { Berry }, new HashSet<int>(), false, 40, 9, 24, 0.2, 72) } }, null),
             ("no splitting", game => game.CanSplit = false, null),
             ("brew again on", _ => { }, new BrewExtras(new HashSet<long> { BarrelA }, true)),
             ("spoiling first off", _ => { }, new BrewExtras(new HashSet<long>(), false)),

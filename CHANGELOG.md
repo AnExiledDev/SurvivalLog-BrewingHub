@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6
+
+- Made for Survival Log 1.2.24311.
+- A barrel that holds only the foods of one brew recipe, like corn alone, now shows the drink that recipe makes, with its bottle size, bottle cap and brewing time. Brew now and the one-click changes never make one by mistake.
+- The Aged Brew bonus is counted: the quality line, Brew now and the brewing time show the next drink up and the longer wait.
+
 ## 0.3.5
 
 - Food you locked in your bag stays out of the barrels, and bottles you locked stay in your bag when the rest are put away.

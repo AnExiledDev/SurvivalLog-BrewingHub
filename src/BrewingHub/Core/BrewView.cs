@@ -179,6 +179,9 @@ public static class BrewView
         json.WriteNumber("hours", brew.Hours);
         json.WriteNumber("wasted", Round(brew.Wasted));
         json.WriteNumber("next", Round(brew.NextBottle));
+        json.WriteNumber("recipe", brew.Recipe);
+        json.WriteNumber("per", Round(brew.PerBottle));
+        json.WriteNumber("max", brew.MaxBottles);
         json.WriteEndObject();
     }
 
@@ -243,6 +246,7 @@ public static class BrewView
         json.WriteNumber("n", nudge.Units);
         json.WriteString("where", nudge.Stack.Place);
         json.WriteNumber("tier", nudge.Next.Tier);
+        json.WriteNumber("recipe", nudge.Next.Recipe);
         json.WriteNumber("bottles", nudge.Next.Bottles);
         json.WriteEndObject();
     }

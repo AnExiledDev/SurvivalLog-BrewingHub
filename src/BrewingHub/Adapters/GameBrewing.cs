@@ -23,6 +23,8 @@ internal sealed class GameBrewing : IBrewGame
     private const int SatietyValue = 1;
     private const int MoraleValue = 2;
     private const string SpeedTalent = "Buff/AE_BrewSpeedUp";
+    private const string YieldTalent = "Buff/AE_BrewBottleYield";
+    private const string SatietyPerBottleSetting = "Brew_SatietyPerBottle";
     private const float BarrelRescanSeconds = 30f;
 
     /// <summary>The share of a frame the catalog build may take.</summary>
@@ -380,7 +382,9 @@ internal sealed class GameBrewing : IBrewGame
         var stock = mode == ReadMode.Barrels ? new List<Core.Stack>() : ReadFood(items, config, roleId, hour, now, places, openBarrel, isFull, out isEverything);
         var rules = isEverything || _rules == null ? _rules = ReadRules(config) : _rules;
 
-        return new BrewRead.Ready(new Cellar(roleId, rules, catalog, stock, barrels, open == null ? null : openId, open == null ? Mix.None : Preview(open), StackingUnits.IsPresent));
+        var openMix = open == null ? Mix.None : Preview(open) with { Items = ItemCounts.Of(openBarrel?.Contents ?? Array.Empty<Core.Stack>()) };
+
+        return new BrewRead.Ready(new Cellar(roleId, rules, catalog, stock, barrels, open == null ? null : openId, openMix, StackingUnits.IsPresent));
     }
 
     /// <summary>
@@ -496,7 +500,7 @@ internal sealed class GameBrewing : IBrewGame
         return state is { CurrentFurnitureId: > 0 } ? state.CurrentFurnitureId : null;
     }
 
-    /// <summary>The open barrel's mix as the game adds it up for its own screen.</summary>
+    /// <summary>The open barrel's mix as the game adds it up for its own screen; which items it holds comes from the barrel's contents.</summary>
     private static Mix Preview(Furniture furniture)
     {
         furniture.CalcBrewPreview(out var count, out var sat, out var density, out _, out _, out _, out _);
@@ -637,8 +641,15 @@ internal sealed class GameBrewing : IBrewGame
         return _rows[id] = item == null ? default : new Row(item, item.CanBrew, item.Life > 0);
     }
 
-    /// <summary>The settings and talents CalcBrewPreview reads, through the game's getters.</summary>
+    /// <summary>The settings, talents, aged brew card and brew recipes CalcBrewPreview reads, through the game's getters.</summary>
     private static Rules ReadRules(ConfigManager config)
+    {
+        var rules = ReadBarrelRules(config);
+
+        return rules with { AgedRatio = PlanCardSuppRules.GetAgedBrewHourRatio(), Recipes = ReadRecipes(config, rules) };
+    }
+
+    private static Rules ReadBarrelRules(ConfigManager config)
     {
         var shipped = Rules.Shipped;
 
@@ -657,6 +668,39 @@ internal sealed class GameBrewing : IBrewGame
             perSatiety ?? shipped.HourPerSatiety,
             Furniture.GetBrewSetting("Brew_HourMax", (float)shipped.HourMax),
             Furniture.GetBrewTalentRatio(SpeedTalent));
+    }
+
+    /// <summary>
+    /// The brew recipe table in the order Furniture.MatchBrewRecipe checks it. Satiety per bottle is worked out the way
+    /// GetEffectiveSatietyPerBottle(float) does it: the recipe's number, else the barrel setting, then the bottle yield
+    /// talent's cut. A recipe with no bottle cap uses the barrel's.
+    /// </summary>
+    private static List<BrewRecipe> ReadRecipes(ConfigManager config, Rules rules)
+    {
+        var recipes = new List<BrewRecipe>();
+        var rows = config.GetBrewRecipesSorted();
+        var setting = Furniture.GetBrewSetting(SatietyPerBottleSetting, (float)Rules.Shipped.PerBottle);
+        var barrelPerBottle = setting > 0 ? setting : Rules.Shipped.PerBottle;
+        var yieldCut = Furniture.GetBrewTalentRatio(YieldTalent);
+        var yieldFactor = yieldCut > 0 ? Math.Max(0.1, 1 - yieldCut) : 1;
+
+        for (var i = 0; rows != null && i < rows.Count; i++)
+        {
+            if (rows[i] is not { } row) continue;
+
+            recipes.Add(new BrewRecipe(
+                row.ProductItemId,
+                new HashSet<int>(Ints(row.GroupA)),
+                new HashSet<int>(Ints(row.GroupB)),
+                row.RequireBoth,
+                (row.SatietyPerBottle > 0 ? row.SatietyPerBottle : barrelPerBottle) * yieldFactor,
+                row.MaxBottle > 0 ? row.MaxBottle : rules.MaxBottles,
+                row.HourBase,
+                row.HourPerSatiety,
+                row.HourMax));
+        }
+
+        return recipes;
     }
 
     /// <summary>
@@ -874,9 +918,12 @@ internal sealed class GameBrewing : IBrewGame
             _config = config;
             _owner = owner;
             Drinks = Ints(barrel?.GetBrewProducts());
+            RecipeDrinks = RecipeDrinksOf(config);
         }
 
         public IReadOnlyList<int> Drinks { get; }
+
+        public IReadOnlyList<int> RecipeDrinks { get; }
 
         public IconIndex? Icons => _owner.IconsIfIn();
 
@@ -937,6 +984,19 @@ internal sealed class GameBrewing : IBrewGame
         public string Description(int id) => ItemRow(id) is { } row ? GameNames.Translate(_config, row.ItemDes1) ?? "" : "";
 
         private Config_Item? ItemRow(int id) => _config._Config_Item_Dict is { } table && table.TryGetValue(id, out var row) ? row : null;
+
+        private static List<int> RecipeDrinksOf(ConfigManager config)
+        {
+            var drinks = new List<int>();
+            var rows = config.GetBrewRecipesSorted();
+
+            for (var i = 0; rows != null && i < rows.Count; i++)
+            {
+                if (rows[i] is { ProductItemId: > 0 } row) drinks.Add(row.ProductItemId);
+            }
+
+            return drinks;
+        }
     }
 
     /// <summary>

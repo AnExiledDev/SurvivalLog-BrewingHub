@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExiledToolkit.Web;
@@ -12,6 +13,9 @@ public interface ICatalogTables
 {
     /// <summary>The barrel's drinks by tier; empty when no barrel stands.</summary>
     IReadOnlyList<int> Drinks { get; }
+
+    /// <summary>The drinks the brew recipes make.</summary>
+    IReadOnlyList<int> RecipeDrinks => Array.Empty<int>();
 
     /// <summary>The items each cooking recipe can turn out.</summary>
     IEnumerable<IReadOnlyList<int>> RecipeResults();
@@ -37,7 +41,7 @@ public interface ICatalogTables
 
 /// <summary>
 /// Builds the catalog a row at a time (run it as a SlicedJob): the recipes that take each drink, the requests that ask
-/// for it, the names of everything they name, which foods are dishes, and every brewable food. It waits for the web
+/// for it, the names of everything they name and of the brew recipes' drinks, which foods are dishes, and every brewable food. It waits for the web
 /// icons last, then puts the catalog together. Sliced or run at once, it builds the same catalog.
 /// </summary>
 public sealed class CatalogBuild
@@ -103,6 +107,8 @@ public sealed class CatalogBuild
                 yield return true;
             }
         }
+
+        foreach (var id in _tables.RecipeDrinks) Name(named, id);
 
         var dishes = new HashSet<int>();
 

@@ -5,7 +5,7 @@ Know what a barrel will brew before you start it. Brewing Hub adds a fourth colu
 ## Features
 
 - **Brew now**: the best barrel of Strong, Average and Poor drink you can make, with the bottles, the quality, the brewing time and where each food comes from. Food that spoils within a day is marked. Each barrel makes the most bottles from the fewest foods, with as little satiety left over as possible, so when you have Watermelons, a few of them can be the whole barrel. The same food in one storage shows as one line. Load moves what's in the barrel back to your bag, then fills it from your bag and storages. If two foods make an equally good barrel, the one closest to spoiling goes in, or the freshest if you prefer (setting `FillSpoilingFirst`). Spoiled food is never used.
-- **Quality as you fill**: under the barrel you see its quality (total morale divided by total satiety), the quality the next drink up starts at, how much satiety is left over and how much more fills the next bottle. The three drink names on the brewing screen also show the quality range for each drink.
+- **Quality as you fill**: under the barrel you see its quality (total morale divided by total satiety), the quality the next drink up starts at, how much satiety is left over and how much more fills the next bottle. A barrel that holds only the foods of one brew recipe, like corn alone, shows the drink that recipe makes, with its bottle size and brewing time. Brew now never fills a barrel that way. The Aged Brew bonus is counted too: it makes the next drink up and takes longer. The three drink names on the brewing screen also show the quality range for each drink.
 - **One-click changes**: when adding or taking out a food would make a better drink or one more bottle, a button for it shows above the start button, with what the barrel would make after the change. Added food comes from your bag or storage.
 - **Recipes**: each drink with its quality range, its description, the best foods for it, what it is used in and how many relief requests ask for it. Your talents' effect on brewing time and satiety per bottle is listed too.
 - **Ingredients**: every food you can brew with, with its satiety, morale, quality, how many it takes for one bottle, how many you have, and how many more would take the barrel to the next drink. Search, filter by raw food or food you have, and sort by satiety, quality or how many you have. Click a row to put one in the barrel.
@@ -19,7 +19,7 @@ Brewing Hub adds nothing to your save and does not edit game files. You can remo
 
 ## Requirements
 
-- Survival Log 1.1.22650. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.2.24311. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - Optional: [Stacking](https://www.nexusmods.com/survivallog/mods/74). Brewing Hub moves food Stacking made stackable one unit at a time, the way Stacking expects. Without Stacking, nothing changes.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.19.0 or newer. Brewing Hub does not load without it. It shows Brewing Hub's messages as toasts, applies settings changed on the Mod Manager's Mods screen without a restart, and its UI size setting sizes the Brewing Hub column.

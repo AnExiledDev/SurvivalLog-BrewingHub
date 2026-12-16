@@ -95,7 +95,7 @@ public static class Planner
 
                 for (var j = need; j <= b.Most; j++)
                 {
-                    var mixTier = BrewMath.TierOf(rules, Mix.None.Add(a.Sat, a.Mood, a.Units[i]).Add(b.Sat, b.Mood, b.Units[j]));
+                    var mixTier = BrewMath.TierOf(rules, Mix.None.Add(a.ItemId, a.Sat, a.Mood, a.Units[i]).Add(b.ItemId, b.Sat, b.Mood, b.Units[j]));
 
                     if (mixTier == tier)
                     {
@@ -185,7 +185,7 @@ public static class Planner
                 var chunk = canSplit ? 1 : units[i];
                 var next = BrewMath.Of(rules, mix.Add(takes[i].Stack, -chunk));
 
-                if (!next.CanStart || next.Tier != brew.Tier || next.Bottles != brew.Bottles) break;
+                if (!next.CanStart || next.Tier != brew.Tier || next.Recipe != brew.Recipe || next.Bottles != brew.Bottles) break;
 
                 mix = mix.Add(takes[i].Stack, -chunk);
                 units[i] -= chunk;
@@ -243,9 +243,10 @@ public static class Planner
         public Kind(Rules rules, List<Stack> stacks, bool canSplit)
         {
             _canSplit = canSplit;
+            ItemId = stacks[0].ItemId;
             Sat = stacks[0].Sat;
             Mood = stacks[0].Mood;
-            Tier = BrewMath.TierOf(rules, Mood / Sat);
+            Tier = BrewMath.TierOf(rules, Mix.None.Add(Sat, Mood, 1));
             Hours = HoursOf(stacks[0]);
 
             foreach (var stack in stacks)
@@ -269,11 +270,13 @@ public static class Planner
             for (var n = 1; n <= Most; n++) (Units[n], Lines[n]) = Walk(n, null);
         }
 
+        public int ItemId { get; }
+
         public double Sat { get; }
 
         public double Mood { get; }
 
-        /// <summary>The drink this food makes on its own.</summary>
+        /// <summary>The drink this food's quality makes in a mix that matches no recipe.</summary>
         public int Tier { get; }
 
         /// <summary>Hours left on its stack closest to spoiling (or freshest, in the order asked).</summary>
@@ -393,9 +396,9 @@ public static class Planner
         {
             var unitsA = a.Units[i];
             var unitsB = b == null ? 0 : b.Units[j];
-            var mix = Mix.None.Add(a.Sat, a.Mood, unitsA);
+            var mix = Mix.None.Add(a.ItemId, a.Sat, a.Mood, unitsA);
 
-            if (b != null) mix = mix.Add(b.Sat, b.Mood, unitsB);
+            if (b != null) mix = mix.Add(b.ItemId, b.Sat, b.Mood, unitsB);
 
             var hours = (a.Hours * unitsA + (b == null ? 0 : b.Hours * unitsB)) / (unitsA + unitsB);
 
@@ -440,12 +443,15 @@ public static class Planner
             return new Plan(_tier, takes, BrewMath.Of(_rules, mix));
         }
 
-        /// <summary>Whether this barrel makes the drink and beats the best so far; when it does, it becomes the best.</summary>
+        /// <summary>
+        /// Whether this barrel makes the drink and beats the best so far; when it does, it becomes the best. A barrel
+        /// that matches a brew recipe makes the recipe's drink instead, so it never counts.
+        /// </summary>
         private bool Keep(Mix mix, int lines, double hours)
         {
             var brew = BrewMath.Of(_rules, mix);
 
-            if (!brew.CanStart || brew.Tier != _tier) return false;
+            if (!brew.CanStart || brew.Recipe != 0 || brew.Tier != _tier) return false;
 
             var score = BottleWorth * brew.Bottles - brew.Wasted / _rules.PerBottle - LineCost * lines - ItemCost * mix.Count;
             var isBetter = score > _score + SameScore
@@ -472,7 +478,8 @@ public sealed record Nudge(NudgeKind Kind, Stack Stack, int Units, Brew Next, do
 
 /// <summary>
 /// The changes to a barrel being filled that make a better drink: a better tier first, then one more bottle of the same
-/// drink. At most three, one per item and kind.
+/// drink. At most three, one per item and kind. A change that starts or stops matching a brew recipe makes another
+/// drink, so it is never offered, and a recipe's drink only ever gets more bottles.
 /// </summary>
 public static class Nudges
 {
@@ -490,8 +497,10 @@ public static class Nudges
             var units = Planner.Chunk(stack, stack.Count, canSplit);
             var next = BrewMath.Of(rules, mix.Add(stack, units));
 
-            if (next.Tier > now.Tier) found.Add(new Nudge(NudgeKind.Add, stack, units, next, 100 + next.Tier));
-            else if (next.Tier == now.Tier && next.Bottles > now.Bottles) found.Add(new Nudge(NudgeKind.Add, stack, units, next, 50 + next.Bottles - next.Wasted / 100));
+            if (next.Recipe != now.Recipe) continue;
+
+            if (IsBetterDrink(now, next)) found.Add(new Nudge(NudgeKind.Add, stack, units, next, 100 + next.Tier));
+            else if (IsSameDrink(now, next) && next.Bottles > now.Bottles) found.Add(new Nudge(NudgeKind.Add, stack, units, next, 50 + next.Bottles - next.Wasted / 100));
         }
 
         foreach (var stack in contents.Where(stack => stack.Count > 0))
@@ -499,7 +508,7 @@ public static class Nudges
             var units = Planner.Chunk(stack, stack.Count, canSplit);
             var next = BrewMath.Of(rules, mix.Add(stack, -units));
 
-            if (next.CanStart && next.Tier > now.Tier) found.Add(new Nudge(NudgeKind.Remove, stack, units, next, 90 + next.Tier));
+            if (next.CanStart && next.Recipe == now.Recipe && IsBetterDrink(now, next)) found.Add(new Nudge(NudgeKind.Remove, stack, units, next, 90 + next.Tier));
         }
 
         return found
@@ -509,4 +518,9 @@ public static class Nudges
             .Take(MaxShown)
             .ToList();
     }
+
+    /// <summary>A better tier counts only when neither brew matches a recipe; a recipe's drink has no better tier.</summary>
+    private static bool IsBetterDrink(Brew now, Brew next) => now.Recipe == 0 && next.Tier > now.Tier;
+
+    private static bool IsSameDrink(Brew now, Brew next) => now.Recipe != 0 || next.Tier == now.Tier;
 }

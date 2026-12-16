@@ -527,24 +527,27 @@
     return null;
   }
 
-  // Under the satiety bar: the mix's quality, the next line up, morale over satiety, and the satiety no bottle takes.
+  // Under the satiety bar: the mix's quality, the next line up (or the recipe drink it makes), morale over satiety, and
+  // the satiety no bottle takes. A recipe sets its own bottle size and cap.
   function qualityHtml() {
     var m = mix();
     var r = rules();
+    var per = m.per || r.min;
+    var max = m.max || r.max;
 
     if (!m.count) return '<div class="bh-qrow"><span>' + esc(say('quality')) + '</span><b>-</b><span class="dim">' + esc(say('addFood')) + '</span></div>';
 
-    var next = m.tier < 2 ? '<span class="dim">' + esc(say('nextAt', tierName(m.tier + 1), fmt(m.tier === 0 ? r.low : r.high))) + '</span>' : '<span class="dim">' + esc(say('best')) + '</span>';
+    var next = m.recipe ? '<span class="dim">' + esc(say('makes', thing(m.recipe).name)) + '</span>' : m.tier < 2 ? '<span class="dim">' + esc(say('nextAt', tierName(m.tier + 1), fmt(m.tier === 0 ? r.low : r.high))) + '</span>' : '<span class="dim">' + esc(say('best')) + '</span>';
     var html = '<div class="bh-qrow"><span>' + esc(say('quality')) + '</span><b class="' + TIER_CLASS[m.tier] + '">' + fmt(m.q) + '</b>' + next + '</div>'
       + '<div class="bh-qrow"><span>' + esc(say('morale')) + '</span><b>' + num(m.mood) + '</b><span class="dim">' + esc(say('over', num(m.sat))) + '</span></div>';
 
     if (barrel().state !== IDLE) return html;
 
-    if (!m.canStart) return html + '<div class="bh-waste">' + esc(say('tooLittle', num(r.min))) + '</div>';
+    if (!m.canStart) return html + '<div class="bh-waste">' + esc(say('tooLittle', num(per))) + '</div>';
 
     if (m.wasted > 0) {
       html += '<div class="bh-waste">' + esc(say('wasted', num(m.wasted))) + ', '
-        + esc(m.bottles < r.max ? say('moreFills', num(m.next), m.bottles + 1) : say('full', r.max)) + '</div>';
+        + esc(m.bottles < max ? say('moreFills', num(m.next), m.bottles + 1) : say('full', max)) + '</div>';
     }
 
     return html;
@@ -603,7 +606,7 @@
     if (nudges.length && !b.locked) {
       out += '<div class="bh-nudges">' + nudges.map(function (n) {
         var food = thing(n.id);
-        var text = say(n.kind === 'add' ? 'nAdd' : 'nRemove', n.n, food.name, tierName(n.tier), n.bottles);
+        var text = say(n.kind === 'add' ? 'nAdd' : 'nRemove', n.n, food.name, n.recipe ? thing(n.recipe).name : tierName(n.tier), n.bottles);
         var from = n.kind === 'add' ? n.where : say('toBag');
 
         return '<div' + act(n.kind === 'add' ? 'add' : 'remove', n.id, 'bh-nudge') + '>' + img(food.icon) + '<span>' + esc(text) + '</span><span class="from">' + esc(from) + '</span></div>';

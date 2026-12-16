@@ -240,4 +240,47 @@ public class PlannerTests
         Assert.Empty(Nudges.For(Shipped, Mix.None, Array.Empty<Stack>(), new[] { S(1, Stew, 1) }, true, true));
         Assert.Empty(Nudges.For(Shipped, new Mix(40, -8, 2), new[] { S(1, Potato, 2, owner: BarrelA) }, new[] { S(2, Stew, 1, hours: 0) }, true, true));
     }
+    // A brew recipe for berries only: a barrel of nothing but berries makes berry wine, not the strong drink.
+    private const int BerryWine = 900;
+    private static readonly Rules WithBerryWine = Shipped with
+    {
+        Recipes = new[] { new BrewRecipe(BerryWine, new HashSet<int> { Berry }, new HashSet<int>(), false, 40, 9, 24, 0.2, 72) },
+    };
+
+    [Fact]
+    public void A_barrel_that_would_make_a_recipe_drink_is_never_planned_for_a_tier()
+    {
+        Assert.Null(Planner.For(WithBerryWine, new[] { S(1, Berry, 30) }, 2, true, true));
+    }
+
+    [Fact]
+    public void Another_food_in_the_mix_keeps_the_plan_off_the_recipe()
+    {
+        var plan = Planner.For(WithBerryWine, new[] { S(1, Berry, 30), S(2, Mushroom, 5) }, 2, true, true);
+
+        Assert.NotNull(plan);
+        Assert.Equal(0, plan!.Brew.Recipe);
+        Assert.Equal(2, plan.Brew.Tier);
+        Assert.Contains(plan.Takes, take => take.Stack.ItemId == Mushroom);
+    }
+
+    [Fact]
+    public void Taking_out_the_only_other_food_is_no_nudge_when_the_rest_makes_a_recipe_drink()
+    {
+        var contents = new[] { S(1, Potato, 1, owner: BarrelA), S(2, Berry, 3, owner: BarrelA) };
+        var mix = Mix.None.Add(Potato, 20, -4, 1).Add(Berry, 10, 6, 3);
+
+        Assert.Single(Nudges.For(Shipped, mix, contents, Array.Empty<Stack>(), true, true));
+        Assert.Empty(Nudges.For(WithBerryWine, mix, contents, Array.Empty<Stack>(), true, true));
+    }
+
+    [Fact]
+    public void A_recipe_barrel_is_nudged_only_to_more_bottles_of_the_recipe_drink()
+    {
+        var contents = new[] { S(1, Berry, 4, owner: BarrelA) };
+        var mix = Mix.None.Add(Berry, 10, 6, 4);
+        var nudges = Nudges.For(WithBerryWine, mix, contents, new[] { S(2, Berry, 4), S(3, Stew, 1) }, true, false);
+
+        Assert.Equal((NudgeKind.Add, Berry, BerryWine, 2), nudges.Select(n => (n.Kind, n.Stack.ItemId, n.Next.Recipe, n.Next.Bottles)).Single());
+    }
 }
