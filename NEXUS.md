@@ -1,5 +1,5 @@
 Name: Brewing Hub
-Summary: A better brewing barrel screen. See the best barrel of each drink you can make from your food, the quality and bottles as you fill, and one-click changes for a better drink or one more bottle. Load fills the barrel from your bag and storages. It also lists what each drink is for, each food's numbers and every barrel in your base. English and Chinese.
+Summary: A better brewing barrel screen. See the best barrel of each drink you can make from your food, the quality and bottles as you fill, and one-click changes for a better drink or one more bottle. Load fills the barrel from your bag and storages. It also lists what each drink is for, each food's numbers and every barrel you own. English and Chinese.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/1-save-safe.png[/img][/center]
