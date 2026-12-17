@@ -10,7 +10,7 @@ Know what a barrel will brew before you start it. Brewing Hub adds a fourth colu
 - **Recipes**: each drink with its quality range, its description, the best foods for it, what it is used in and how many relief requests ask for it. Your talents' effect on brewing time and satiety per bottle is listed too.
 - **Ingredients**: every food you can brew with, with its satiety, morale, quality, how many it takes for one bottle, how many you have, and how many more would take the barrel to the next drink. Search, filter by raw food or food you have, and sort by satiety, quality or how many you have. Click a row to put one in the barrel.
 - **Barrels**: every brewing barrel in your base, what it is brewing, the time left, and a Collect button on finished ones.
-- **Collect and brew again**: on a finished barrel, one button takes the bottles, fills the barrel again and starts the same drink. A "Brew again when collected" switch does the same thing whenever the barrel's bottles are taken, however you take them. The switch lasts until you leave the game.
+- **Collect and brew again**: on a finished barrel, one button takes the bottles, fills the barrel again and starts the same drink. A "Brew again when collected" switch does the same thing whenever the barrel's bottles are taken, however you take them. The switch lasts until you leave the game. Brew again only repeats Poor, Average and Strong drinks. A barrel that made a brew recipe's drink, like Craft Beer from corn, is collected and left empty.
 - **Put bottles away** (setting `PutBottlesAway`, off by default): when you collect a barrel, every bottle of that drink in your bag moves to a home storage that already holds it.
 - You get a toast when a barrel finishes or starts brewing again.
 - The UI size setting in Exiled's Toolkit (`UiScale`) makes the Brewing Hub column bigger or smaller, up to the point where the whole brewing screen still fits. The quality line, the one-click changes and the buttons under the barrel stay at the game's size. Brewing Hub's `UiScale` setting under Interface sets a size for this mod alone. At 0, the default, it follows the Toolkit's size.
@@ -19,7 +19,7 @@ Brewing Hub adds nothing to your save and does not edit game files. You can remo
 
 ## Requirements
 
-- Survival Log 1.2.24311. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.2.24330. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - Optional: [Stacking](https://www.nexusmods.com/survivallog/mods/74). Brewing Hub moves food Stacking made stackable one unit at a time, the way Stacking expects. Without Stacking, nothing changes.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.19.0 or newer. Brewing Hub does not load without it. It shows Brewing Hub's messages as toasts, applies settings changed on the Mod Manager's Mods screen without a restart, and its UI size setting sizes the Brewing Hub column.

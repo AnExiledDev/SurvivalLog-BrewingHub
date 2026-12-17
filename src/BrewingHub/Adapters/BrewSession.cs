@@ -40,9 +40,9 @@ internal sealed class BrewSession
     private float _nextScreenCheckAt;
     private bool _wasScreenOpen;
 
-    /// <summary>Barrels that brew again when collected, the drink each last brewed, and each barrel as last seen; main thread only.</summary>
+    /// <summary>Barrels that brew again when collected, the drink each brews again, and each barrel as last seen; main thread only.</summary>
     private readonly HashSet<long> _again = new();
-    private readonly Dictionary<long, int> _lastTier = new();
+    private readonly BrewAgain _repeat = new();
     private readonly Dictionary<long, Barrel> _seen = new();
 
     /// <summary>
@@ -175,7 +175,7 @@ internal sealed class BrewSession
 
         var pressed = BrewRun.Load(_game, id, tier, _isSpoilingFirst, IsChinese);
 
-        if (pressed.IsDone) _lastTier[id] = tier;
+        if (pressed.IsDone) _repeat.Filled(id, tier);
 
         return pressed;
     }
@@ -184,23 +184,12 @@ internal sealed class BrewSession
     private Pressed CollectAgain()
     {
         if (_game.Read() is not BrewRead.Ready { Cellar: var cellar }) return new Pressed(false, Texts.NoGame.Pick(IsChinese));
-        if (cellar.Open is not { } barrel) return new Pressed(false, Texts.NoBarrel.Pick(IsChinese));
+        if (cellar.OpenId is not { } id) return new Pressed(false, Texts.NoBarrel.Pick(IsChinese));
 
-        var tier = TierOf(cellar, barrel);
+        // Collecting here would make the next read see this barrel go from done to idle and brew it again on its own.
+        _seen.Remove(id);
 
-        if (tier == null) return new Pressed(false, Texts.NotDone.Pick(IsChinese));
-
-        // Collecting first would make the next read see this barrel go from done to idle and brew it again on its own.
-        _seen.Remove(barrel.FurnitureId);
-
-        var collected = BrewRun.Collect(_game, barrel.FurnitureId, IsChinese);
-
-        if (!collected.IsDone) return collected;
-
-        var stored = StoreBottles(barrel);
-        var before = stored == null ? collected.Message : collected.Message + " " + stored;
-
-        return BrewRun.LoadAndStart(_game, barrel.FurnitureId, tier.Value, _isSpoilingFirst, IsChinese, before);
+        return BrewRun.CollectAgain(_game, id, _repeat, _isSpoilingFirst, IsChinese, StoreBottles);
     }
 
     private Pressed SetAgain(long furnitureId, bool isOn)
@@ -211,20 +200,19 @@ internal sealed class BrewSession
         if (isOn) _again.Add(furnitureId);
         else _again.Remove(furnitureId);
 
-        if (TierOf(cellar, barrel) is { } tier) _lastTier[furnitureId] = tier;
+        _repeat.Saw(cellar.Catalog, barrel);
 
-        return new Pressed(true, (isOn ? Texts.AgainOn : Texts.AgainOff).Say(IsChinese, barrel.Name));
+        var said = (isOn ? Texts.AgainOn : Texts.AgainOff).Say(IsChinese, barrel.Name);
+        var isRecipe = isOn && _repeat.Of(cellar.Catalog, barrel) is Repeat.Recipe;
+
+        return new Pressed(true, isRecipe ? said + " " + Texts.NoRepeat.Pick(IsChinese) : said);
     }
-
-    /// <summary>The drink a barrel is making or made, else the one it was last filled for here.</summary>
-    private int? TierOf(Cellar cellar, Barrel barrel) =>
-        (barrel.State != BarrelState.Idle ? cellar.Catalog.TierOf(barrel.ResultItemId) : null) ?? (_lastTier.TryGetValue(barrel.FurnitureId, out var tier) ? tier : null);
 
     /// <summary>Called on the main thread when a load or a trip gives the barrels new ids, so each switch stays on its barrel.</summary>
     public void Follow(IReadOnlyDictionary<long, long> map)
     {
         IdMoves.Follow(_again, map);
-        IdMoves.Follow(_lastTier, map, (tier, _) => tier);
+        _repeat.Follow(map);
         IdMoves.Follow(_seen, map, (barrel, id) => barrel with { FurnitureId = id });
         ForgetSent();
     }
@@ -271,7 +259,8 @@ internal sealed class BrewSession
 
         foreach (var barrel in cellar.Barrels)
         {
-            if (barrel.State != BarrelState.Idle && cellar.Catalog.TierOf(barrel.ResultItemId) is { } tier) _lastTier[barrel.FurnitureId] = tier;
+            _repeat.Saw(cellar.Catalog, barrel);
+
             if (!_seen.TryGetValue(barrel.FurnitureId, out var before))
             {
                 _seen[barrel.FurnitureId] = barrel;
@@ -281,7 +270,7 @@ internal sealed class BrewSession
             _seen[barrel.FurnitureId] = barrel;
 
             if (before.State == BarrelState.Brewing && barrel.State == BarrelState.Done) TellReady(cellar, barrel);
-            if (before.State == BarrelState.Done && barrel.State == BarrelState.Idle) isPressed |= Collected(before);
+            if (before.State == BarrelState.Done && barrel.State == BarrelState.Idle) isPressed |= Collected(cellar.Catalog, before);
         }
 
         return isPressed;
@@ -294,12 +283,17 @@ internal sealed class BrewSession
         Tell(Texts.BarrelReady.Say(IsChinese, barrel.Name, barrel.ResultCount, drink), false);
     }
 
-    private bool Collected(Barrel before)
+    private bool Collected(Catalog catalog, Barrel before)
     {
         var stored = StoreBottles(before);
 
         if (stored != null) Tell(stored, false);
-        if (!_again.Contains(before.FurnitureId) || !_lastTier.TryGetValue(before.FurnitureId, out var tier)) return stored != null;
+        if (!_again.Contains(before.FurnitureId)) return stored != null;
+
+        var repeat = _repeat.Of(catalog, before);
+
+        if (repeat is Repeat.Recipe) Tell(Texts.BrewAgainStarted.Say(IsChinese, before.Name, Texts.NoRepeat.Pick(IsChinese)), true);
+        if (repeat is not Repeat.Strength { Tier: var tier }) return stored != null;
 
         var pressed = BrewRun.LoadAndStart(_game, before.FurnitureId, tier, _isSpoilingFirst, IsChinese);
 
@@ -330,7 +324,7 @@ internal sealed class BrewSession
     private void ForgetGame()
     {
         _again.Clear();
-        _lastTier.Clear();
+        _repeat.Clear();
         _seen.Clear();
     }
 

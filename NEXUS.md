@@ -14,7 +14,7 @@ Know what a barrel will brew before you start it. Brewing Hub adds a column to t
 [*][b]Recipes[/b]: each drink with its quality range, its description, the best foods for it, what it is used in and how many relief requests ask for it, plus your talents' effect on brewing time and satiety per bottle.[/*]
 [*][b]Ingredients[/b]: every food you can brew with, with its satiety, morale, quality, how many it takes for one bottle, how many you have, and how many more would take the barrel to the next drink. Search, filter and sort. Click a row to put one in the barrel.[/*]
 [*][b]Barrels[/b]: every brewing barrel in your base, what it is brewing, the time left, and a Collect button on finished ones.[/*]
-[*][b]Collect and brew again[/b]: on a finished barrel, one button takes the bottles, fills the barrel again and starts the same drink. A "Brew again when collected" switch does the same thing whenever the barrel's bottles are taken. The switch lasts until you leave the game.[/*]
+[*][b]Collect and brew again[/b]: on a finished barrel, one button takes the bottles, fills the barrel again and starts the same drink. A "Brew again when collected" switch does the same thing whenever the barrel's bottles are taken. The switch lasts until you leave the game. Brew again only repeats Poor, Average and Strong drinks. A barrel that made a brew recipe's drink, like Craft Beer from corn, is collected and left empty.[/*]
 [*][b]Put bottles away[/b] (setting [font=Courier New]PutBottlesAway[/font], off by default): when you collect a barrel, every bottle of that drink in your bag moves to a home storage that already holds it.[/*]
 [/list]
 You get a message when a barrel finishes or starts brewing again. The UI size setting in Exiled's Toolkit (UiScale) makes the Brewing Hub column bigger or smaller, up to the point where the whole brewing screen still fits. Brewing Hub's own UiScale setting sets a size for this mod alone.
@@ -28,7 +28,7 @@ Works in English and Chinese.
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24311. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.24330. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/74]Stacking[/url]. Brewing Hub moves food Stacking made stackable one unit at a time, the way Stacking wants it. Without Stacking, nothing changes.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Brewing Hub does not load without it. It shows Brewing Hub's messages as toasts, applies settings changed on the Mod Manager's Mods screen without a restart, and its UI size setting sizes the Brewing Hub column.[/*]
@@ -70,7 +70,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-BrewingHu
 [*][b]酒谱[/b]：每种酒的品质范围、说明、最适合的食材、可用于什么，以及有多少个救济委托需要它，并列出天赋对酿造时间和每瓶所需饱腹的影响。[/*]
 [*][b]食材[/b]：每种可酿食材的饱腹、心态、品质、一瓶需要几份、你有多少，以及再加几份能让这桶升到下一种酒。可搜索、筛选和排序。点击一行可放一份进桶。[/*]
 [*][b]酿酒桶[/b]：基地里的所有酿酒桶、正在酿什么、还剩多久，酿好的桶有「取出」按钮。[/*]
-[*][b]取出并再酿一桶[/b]：酿好的桶上，一个按钮就能取出酒瓶、重新装桶，并开始酿同一种酒。打开「取出后再酿一桶」开关后，无论怎样取出这个桶的酒瓶，都会自动这样做。离开游戏后开关关闭。[/*]
+[*][b]取出并再酿一桶[/b]：酿好的桶上，一个按钮就能取出酒瓶、重新装桶，并开始酿同一种酒。打开「取出后再酿一桶」开关后，无论怎样取出这个桶的酒瓶，都会自动这样做。离开游戏后开关关闭。再酿一桶只会酿劣质、普通和烈性这三种酒。按酿酒配方酿酒的桶（比如只放玉米酿的精酿啤酒）只会取出酒瓶，不会再装桶。[/*]
 [*][b]自动收酒[/b]（设置 [font=Courier New]PutBottlesAway[/font]，默认关闭）：取出一桶酒时，背包里所有这种酒都会移到已经放有这种酒的家中储物里。[/*]
 [/list]
 酿酒桶酿好或重新开始酿造时会弹出提示。可以用 Exiled's Toolkit 的界面大小设置（UiScale）放大或缩小 Brewing Hub 这一栏，最大放到整个酿酒界面仍能完整显示为止。还可以用 Brewing Hub 自己的 UiScale 设置单独调整本模组的大小。
@@ -83,7 +83,7 @@ Brewing Hub 不会向存档添加任何内容，也不会修改游戏文件，�
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24311。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.2.24330。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/74]Stacking[/url]。Brewing Hub 会按 Stacking 的规则，把它变成可堆叠的食材一份一份放入桶中。未安装 Stacking 时不受影响。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 或更新版本。没有它本模组不会加载。它把 Brewing Hub 的消息显示为弹出提示，让在 Mod Manager 的模组界面修改的设置无需重启游戏即可生效，它的界面大小设置还能调整 Brewing Hub 这一栏的大小。[/*]

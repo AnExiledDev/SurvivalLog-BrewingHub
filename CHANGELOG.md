@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.7
+
+- Made for Survival Log 1.2.24330.
+- Fixed: Collect and brew again said a finished barrel of a brew recipe's drink, like Craft Beer from corn, had nothing ready. Brew again could also fill that barrel for the drink it made before. Brew again only repeats Poor, Average and Strong drinks, so a barrel that made a brew recipe's drink is now collected and left empty.
+
 ## 0.3.6
 
 - Made for Survival Log 1.2.24311.

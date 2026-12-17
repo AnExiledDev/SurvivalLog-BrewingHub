@@ -36,6 +36,7 @@ public static class Texts
     public static readonly Phrase Started = new("Started a barrel of {0}.", "已开始酿一桶{0}。");
     public static readonly Phrase Drink = new("drink", "酒");
     public static readonly Phrase AgainOn = new("{0} will brew again when collected.", "{0}取出后会再酿一桶。");
+    public static readonly Phrase NoRepeat = new("Brew again only repeats Poor, Average and Strong drinks.", "再酿一桶只会酿劣质、普通和烈性这三种酒。");
     public static readonly Phrase AgainOff = new("{0} will not brew again when collected.", "{0}取出后不会再酿。");
 
     public static readonly Phrase ToastSource = new("Brewing Hub", "酿酒中心");

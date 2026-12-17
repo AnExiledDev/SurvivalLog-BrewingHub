@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -130,6 +131,34 @@ public static class BrewRun
         var collected = Collect(game, furnitureId, isChinese);
 
         return collected.IsDone ? LoadAndStart(game, furnitureId, tier, isSpoilingFirst, isChinese, collected.Message) : collected;
+    }
+
+    /// <summary>
+    /// Collect and brew again: takes the bottles, then fills the barrel for the same strength drink and starts it. A
+    /// barrel that made a brew recipe's drink is collected and says why nothing started. putAway runs after the collect
+    /// and gives the line about bottles put away, or null.
+    /// </summary>
+    public static Pressed CollectAgain(IBrewGame game, long furnitureId, BrewAgain memory, bool isSpoilingFirst, bool isChinese, Func<Barrel, string?> putAway)
+    {
+        if (game.Read() is not BrewRead.Ready { Cellar: var cellar }) return new Pressed(false, Texts.NoGame.Pick(isChinese));
+        if (cellar.BarrelOf(furnitureId) is not { } barrel) return new Pressed(false, Texts.NoBarrel.Pick(isChinese));
+
+        memory.Saw(cellar.Catalog, barrel);
+
+        var repeat = memory.Of(cellar.Catalog, barrel);
+
+        if (repeat is Repeat.Unknown) return new Pressed(false, Texts.NotDone.Pick(isChinese));
+
+        var collected = Collect(game, furnitureId, isChinese);
+
+        if (!collected.IsDone) return collected;
+
+        var stored = putAway(barrel);
+        var before = stored == null ? collected.Message : collected.Message + " " + stored;
+
+        if (repeat is Repeat.Strength { Tier: var tier }) return LoadAndStart(game, furnitureId, tier, isSpoilingFirst, isChinese, before);
+
+        return new Pressed(true, before + " " + Texts.NoRepeat.Pick(isChinese));
     }
 
     /// <summary>Fills an idle barrel for the drink and starts it; the message leads with what came before, when anything did.</summary>

@@ -21,6 +21,9 @@ internal sealed class FakeGame : IBrewGame
     public const int Beer = 202;
     public const int Wine = 203;
 
+    /// <summary>A brew recipe's drink, like Craft Beer from corn alone: not one of the three strength drinks.</summary>
+    public const int CraftBeer = 2158;
+
     public static readonly Catalog Book = new(
         new Dictionary<int, Ingredient>
         {
@@ -35,7 +38,7 @@ internal sealed class FakeGame : IBrewGame
             new Drink(1, Beer, "Beer", null, "A fair drink.", new[] { new Use(301, new[] { 302 }) }, 2),
             new Drink(2, Wine, "Wine", "Res/Icon/wine.png", "Strong and sweet.", Array.Empty<Use>(), 0),
         },
-        new Dictionary<int, (string, string?)> { [Ale] = ("Ale", null), [Beer] = ("Beer", null), [Wine] = ("Wine", "Res/Icon/wine.png"), [301] = ("Punch", null), [302] = ("Sugar", null) });
+        new Dictionary<int, (string, string?)> { [Ale] = ("Ale", null), [Beer] = ("Beer", null), [Wine] = ("Wine", "Res/Icon/wine.png"), [CraftBeer] = ("Craft Beer", null), [301] = ("Punch", null), [302] = ("Sugar", null) });
 
     private long _nextInstance = 9000;
 
@@ -180,6 +183,16 @@ internal sealed class FakeBarrel
     public int Total { get; set; }
 
     public List<Stack> Contents { get; } = new();
+
+    /// <summary>Brewing a drink, as the game's start leaves it.</summary>
+    public FakeBarrel Brewing(int drink, int bottles)
+    {
+        State = BarrelState.Brewing;
+        ResultItemId = drink;
+        ResultCount = bottles;
+
+        return this;
+    }
 
     /// <summary>Finished with this many bottles of a drink.</summary>
     public FakeBarrel Done(int drink, int bottles)
