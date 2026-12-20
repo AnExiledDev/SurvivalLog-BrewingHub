@@ -27,7 +27,7 @@ internal sealed class BrewPage
         // resending the whole table with every call was most of what each refresh cost the web view.
         _page = new WebPage(typeof(BrewPage).Assembly, ScriptResource, Global, PageCommand.Prefix + "noscript", log)
         {
-            Words = PageWords.Script,
+            Words = Texts.Words.Script,
         };
     }
 

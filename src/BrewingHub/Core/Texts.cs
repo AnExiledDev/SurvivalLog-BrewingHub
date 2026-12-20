@@ -127,4 +127,7 @@ public static class Texts
         ("tipAlone", new("On its own: {0}, {1} per bottle", "单独酿：{0}，每瓶 {1} 个")),
         ("startedWith", new("In the barrel: {0}", "桶中：{0}")),
     };
+
+    /// <summary>The words page.js reads by name, sent in the game's language and again when the translation changes.</summary>
+    public static readonly ExiledToolkit.Web.PageWords Words = new("window.__slbrewinghubWords", Page);
 }

@@ -21,7 +21,7 @@ internal sealed class PageScript
     public PageScript(bool isToolkitFirst = true)
     {
         _engine.Execute(Resource("BrewingHub.Tests.FakePage.js"));
-        _engine.Execute(PageWords.Script(isChinese: false));
+        _engine.Execute(Texts.Words.Script(isChinese: false));
 
         if (isToolkitFirst) _engine.Execute(Resource("ExiledToolkit.api.js"));
 

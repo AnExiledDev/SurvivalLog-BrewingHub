@@ -14,11 +14,11 @@ namespace BrewingHub;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.brewinghub";
-    private const string Version = "0.3.7";
+    private const string Version = "0.3.8";
 
     /// <summary>Exiled's Toolkit: its shared helpers, toasts, live settings and UI size all come from it.</summary>
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string ToolkitVersion = ">=0.19.0";
+    private const string ToolkitVersion = ">=0.34.0";
 
     private const string StackingGuid = "com.dev.survivallog.stacking";
     private const string LogFileName = "brewing-hub.log";
