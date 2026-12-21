@@ -553,8 +553,9 @@
     if (!m.canStart) return html + '<div class="bh-waste">' + esc(say('tooLittle', num(per))) + '</div>';
 
     if (m.wasted > 0) {
-      html += '<div class="bh-waste">' + esc(say('wasted', num(m.wasted))) + ', '
-        + esc(m.bottles < max ? say('moreFills', num(m.next), m.bottles + 1) : say('full', max)) + '</div>';
+      var fills = m.bottles < max ? say('moreFills', num(m.next), m.bottles + 1) : say('full', max);
+
+      html += '<div class="bh-waste">' + esc(say('clause', say('wasted', num(m.wasted)), fills)) + '</div>';
     }
 
     return html;

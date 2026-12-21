@@ -328,6 +328,26 @@ public class PageScriptTests
         Assert.Contains("+ " + usedWith, page.Text("shown('#bhView')"));
     }
 
+    /// <summary>The note on satiety no bottle takes joins its two parts with the comma of the game's language.</summary>
+    [Theory]
+    [InlineData(false, "5 satiety is left over, add 20 more for bottle 2")]
+    [InlineData(true, "5 \u9971\u8179\u88c5\u4e0d\u6ee1\u4e00\u74f6\uff0c\u518d\u52a0 20 \u53ef\u88c5\u6ee1\u7b2c 2 \u74f6")]
+    public void The_left_over_note_joins_its_two_parts_with_the_game_language_comma(bool isChinese, string says)
+    {
+        var game = Stocked();
+
+        game.A.Contents.Add(S(7, Berry, 3, owner: BarrelA));
+
+        var page = new PageScript(isChinese: isChinese);
+
+        page.OpenBrewing();
+        page.Catalog(BrewView.Catalog(Book));
+        page.Brew(StateOf(game));
+        page.Poll();
+
+        Assert.Equal(says, page.Text("brewPage().querySelector('.bh-waste').textContent"));
+    }
+
     [Fact]
     public void Items_take_the_colour_of_the_drink_they_make_alone()
     {

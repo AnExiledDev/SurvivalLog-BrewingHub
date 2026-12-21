@@ -121,6 +121,7 @@ public static class Texts
         ("tipAlone", new("On its own: {0}, {1} per bottle", "单独酿：{0}，每瓶 {1} 个")),
         ("startedWith", new("In the barrel: {0}", "桶中：{0}")),
         ("listComma", JoinTexts.ListComma),
+        ("clause", new("{0}, {1}", "{0}，{1}")),
         ("twoSentences", JoinTexts.TwoSentences),
     };
 

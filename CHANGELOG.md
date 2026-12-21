@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.11
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
+- In Chinese, the note about satiety left over uses a Chinese comma between its two parts.
+
 ## 0.3.10
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
