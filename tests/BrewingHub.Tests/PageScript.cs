@@ -18,10 +18,11 @@ internal sealed class PageScript
     /// The game runs the Toolkit's script first, or with false Brewing Hub's first; then the Toolkit's runs only at
     /// <see cref="LoadToolkit"/>.
     /// </param>
-    public PageScript(bool isToolkitFirst = true)
+    /// <param name="isChinese">The game is in Chinese, so the plugin sends the Chinese words.</param>
+    public PageScript(bool isToolkitFirst = true, bool isChinese = false)
     {
         _engine.Execute(Resource("BrewingHub.Tests.FakePage.js"));
-        _engine.Execute(Texts.Words.Script(isChinese: false));
+        _engine.Execute(Texts.Words.Script(isChinese));
         _engine.Execute(Resource("ExiledToolkit.text.js"));
 
         if (isToolkitFirst) _engine.Execute(Resource("ExiledToolkit.api.js"));

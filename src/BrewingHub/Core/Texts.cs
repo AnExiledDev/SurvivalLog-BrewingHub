@@ -120,6 +120,8 @@ public static class Texts
         ("tipMorale", new("Morale {0}, quality {1}", "心态 {0}，品质 {1}")),
         ("tipAlone", new("On its own: {0}, {1} per bottle", "单独酿：{0}，每瓶 {1} 个")),
         ("startedWith", new("In the barrel: {0}", "桶中：{0}")),
+        ("listComma", JoinTexts.ListComma),
+        ("twoSentences", JoinTexts.TwoSentences),
     };
 
     /// <summary>Lines page.js shows with a count, by name. The count is {0}.</summary>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.10
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
+- Foods in a brewing barrel now read like "Berry x3" instead of "3 Berry".
+- In Chinese, lists of foods use the Chinese list comma, and the two notes at the top of the Brew now tab sit together with no space between them.
+
 ## 0.3.9
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.

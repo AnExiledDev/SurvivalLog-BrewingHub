@@ -600,7 +600,7 @@
     if (b.state === BREWING) {
       var open = openBarrel();
       var html = open ? '<div class="bh-clock">' + esc(say('readyIn', '\u0001')).replace('\u0001', '<b>' + esc(hoursText(open.remain)) + '</b>') + '</div>' : '';
-      var inside = (st.contents || []).map(function (c) { return c.n + ' ' + thing(c.id).name; }).join(', ');
+      var inside = (st.contents || []).map(function (c) { return thing(c.id).name + ' x' + c.n; }).join(say('listComma'));
 
       return html + (inside ? '<div class="bh-sub">' + esc(say('startedWith', inside)) + '</div>' : '');
     }
@@ -756,7 +756,7 @@
   function viewNow() {
     var plans = st.plans || [];
     var canLoad = barrel().state === IDLE && !barrel().locked;
-    var rows = ['<div class="bh-sub">' + esc(say('nowNote')) + ' ' + esc(say(st.spoilingFirst ? 'spoilFirst' : 'freshFirst')) + '</div>'];
+    var rows = ['<div class="bh-sub">' + esc(say('twoSentences', say('nowNote'), say(st.spoilingFirst ? 'spoilFirst' : 'freshFirst'))) + '</div>'];
 
     [2, 1, 0].forEach(function (tier) {
       var drink = drinkOf(tier);
@@ -812,7 +812,7 @@
         html += '<div class="bh-lbl">' + esc(say('usedIn')) + '</div><div class="bh-uses">'
           + used.map(function (u) {
             var make = thing(u.make);
-            var others = (u['with'] || []).map(function (id) { return thing(id).name; }).join(', ');
+            var others = (u['with'] || []).map(function (id) { return thing(id).name; }).join(say('listComma'));
 
             return '<span>' + img(make.icon) + esc(make.name) + (others ? ' <i>+ ' + esc(others) + '</i>' : '') + '</span>';
           }).join('')

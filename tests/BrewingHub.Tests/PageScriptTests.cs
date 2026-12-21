@@ -289,6 +289,45 @@ public class PageScriptTests
         Assert.Matches(@"can make 1 bottle(?!s)", recipes);
     }
 
+    /// <summary>
+    /// Chinese puts 、 between list items and no space between sentences, so the page joins them with the words for
+    /// the game's language. A food in the barrel reads "Berry x3", like the Toolkit's toasts.
+    /// </summary>
+    [Theory]
+    [InlineData(false, "Berry x3, Mushroom x2", "Sugar, Berry")]
+    [InlineData(true, "Berry x3、Mushroom x2", "Sugar、Berry")]
+    public void Lists_and_sentences_join_the_way_the_game_language_does(bool isChinese, string inBarrel, string usedWith)
+    {
+        var game = Stocked();
+
+        game.A.State = BarrelState.Brewing;
+        game.A.Remain = 30;
+        game.A.Total = 72;
+        game.A.Contents.Add(S(7, Berry, 3, owner: BarrelA));
+        game.A.Contents.Add(S(8, Mushroom, 2, owner: BarrelA));
+
+        var catalog = JsonNode.Parse(BrewView.Catalog(Book))!;
+
+        catalog["drinks"]![1]!["used"]![0]!["with"]!.AsArray().Add(Berry);
+
+        var page = new PageScript(isChinese: isChinese);
+
+        page.OpenBrewing();
+        page.Catalog(catalog.ToJsonString());
+        page.Brew(StateOf(game));
+        page.Poll();
+
+        var words = Texts.Page.ToDictionary(w => w.Key, w => w.Phrase.Pick(isChinese));
+        var gap = isChinese ? "" : " ";
+
+        Assert.Contains(words["startedWith"].Replace("{0}", inBarrel), page.Text("shown('#bhFerment')"));
+        Assert.Contains(words["nowNote"] + gap + words["spoilFirst"], page.Text("shown('#bhView')"));
+
+        page.Click("act('tab', 'recipes')");
+
+        Assert.Contains("+ " + usedWith, page.Text("shown('#bhView')"));
+    }
+
     [Fact]
     public void Items_take_the_colour_of_the_drink_they_make_alone()
     {
