@@ -87,19 +87,13 @@ public static class Texts
         ("noPlan", new("Not enough fresh food for this drink", "新鲜食材不够酿这种酒")),
         ("load", new("Load", "放入")),
         ("loadNote", new("Load puts what is in the barrel back in your bag first, then fills it from the places shown.", "「放入」会先把桶里的食材取回背包，再从显示的位置装桶。")),
-        ("bottle", new("{0} bottle", "{0} 瓶")),
-        ("bottles", new("{0} bottles", "{0} 瓶")),
         ("hoursShort", new("{0}h", "{0}小时")),
         ("daysHours", new("{0}d {1}h", "{0}天{1}小时")),
         ("recipesNote", new("The drink you get depends on the barrel's quality, which is its total morale divided by its total satiety. Each bottle takes {0} satiety, and a barrel holds up to {1} bottles.", "酿出哪种酒取决于这桶的品质，也就是总心态除以总饱腹。每瓶需要 {0} 饱腹，一桶最多 {1} 瓶。")),
         ("band", new("quality {0}", "品质 {0}")),
-        ("canMakeOne", new("can make {0} bottle", "能酿 {0} 瓶")),
-        ("canMake", new("can make {0} bottles", "能酿 {0} 瓶")),
         ("noneNow", new("can't make any now", "现在酿不了")),
         ("goodFor", new("Best foods", "最适合的食材")),
         ("usedIn", new("Used in", "可用于")),
-        ("asksOne", new("Asked for in {0} relief request", "{0} 个救济委托需要它")),
-        ("asks", new("Asked for in {0} relief requests", "{0} 个救济委托需要它")),
         ("talents", new("With your talents", "计入天赋后")),
         ("speedCut", new("Brewing time -{0}%", "酿酒所需时间缩短{0}%")),
         ("perBottle", new("Satiety per bottle: {0}", "每瓶所需饱腹：{0}")),
@@ -128,6 +122,14 @@ public static class Texts
         ("startedWith", new("In the barrel: {0}", "桶中：{0}")),
     };
 
+    /// <summary>Lines page.js shows with a count, by name. The count is {0}.</summary>
+    public static readonly IReadOnlyList<(string Name, Counted Counted)> PageCounts = new (string, Counted)[]
+    {
+        ("bottles", new(new("{0} bottle", "{0} 瓶"), new("{0} bottles", "{0} 瓶"))),
+        ("canMake", new(new("can make {0} bottle", "能酿 {0} 瓶"), new("can make {0} bottles", "能酿 {0} 瓶"))),
+        ("asks", new(new("Asked for in {0} relief request", "{0} 个救济委托需要它"), new("Asked for in {0} relief requests", "{0} 个救济委托需要它"))),
+    };
+
     /// <summary>The words page.js reads by name, sent in the game's language and again when the translation changes.</summary>
-    public static readonly ExiledToolkit.Web.PageWords Words = new("window.__slbrewinghubWords", Page);
+    public static readonly ExiledToolkit.Web.PageWords Words = new("window.__slbrewinghubWords", Page, PageCounts);
 }

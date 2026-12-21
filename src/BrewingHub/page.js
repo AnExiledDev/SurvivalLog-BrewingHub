@@ -41,9 +41,16 @@
   // The document something was drawn into, so closing the barrel clears it and an idle check does nothing at all.
   var drawnDoc = null;
 
-  // The plugin hands the words over before its first call, so a missing one only shows its key.
+  // The plugin hands the words over before its first call, so a missing one only shows its key. A line with a
+  // count has a form for one, and the Toolkit's ExiledText picks the form that fits the count in its first slot.
   function say(key) {
     var words = window.__slbrewinghubWords || {};
+    var args = Array.prototype.slice.call(arguments, 1);
+
+    if (words[key + '.one'] !== undefined && window.ExiledText) {
+      return window.ExiledText.countNamed.apply(null, [words, key, Number(args[0])].concat(args.slice(1)));
+    }
+
     var text = words[key] || key;
 
     for (var i = 1; i < arguments.length; i++) text = text.split('{' + (i - 1) + '}').join(String(arguments[i]));
@@ -761,7 +768,7 @@
         return;
       }
 
-      var line = esc(p.bottles === 1 ? say('bottle', p.bottles) : say('bottles', p.bottles)) + ' &middot; ' + esc(say('band', fmt(p.q))) + ' &middot; ' + esc(hoursText(p.hours));
+      var line = esc(say('bottles', p.bottles)) + ' &middot; ' + esc(say('band', fmt(p.q))) + ' &middot; ' + esc(hoursText(p.hours));
       var load = '<button' + act('load', tier, 'bh-load') + (canLoad ? '' : ' disabled') + '>' + esc(say('load')) + '</button>';
 
       rows.push('<div class="bh-card">' + head(drink, tier, line, load)
@@ -790,7 +797,7 @@
     [2, 1, 0].forEach(function (tier) {
       var drink = drinkOf(tier);
       var p = plans[tier];
-      var can = '<span class="bh-can' + (p ? ' ok' : '') + '">' + esc(!p ? say('noneNow') : p.bottles === 1 ? say('canMakeOne', p.bottles) : say('canMake', p.bottles)) + '</span>';
+      var can = '<span class="bh-can' + (p ? ' ok' : '') + '">' + esc(!p ? say('noneNow') : say('canMake', p.bottles)) + '</span>';
       var best = topFor(tier);
       var used = drink.used || [];
       var html = '<div class="bh-card">' + head(drink, tier, esc(tierName(tier) + ' \u00b7 ' + say('band', bandText(tier))), can)
@@ -809,7 +816,7 @@
 
             return '<span>' + img(make.icon) + esc(make.name) + (others ? ' <i>+ ' + esc(others) + '</i>' : '') + '</span>';
           }).join('')
-          + (drink.asks ? '<span class="ask">' + esc(drink.asks === 1 ? say('asksOne', drink.asks) : say('asks', drink.asks)) + '</span>' : '') + '</div>';
+          + (drink.asks ? '<span class="ask">' + esc(say('asks', drink.asks)) + '</span>' : '') + '</div>';
       }
 
       rows.push(html + '</div>');

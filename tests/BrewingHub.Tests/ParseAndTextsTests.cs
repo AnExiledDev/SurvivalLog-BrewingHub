@@ -48,7 +48,8 @@ public class ParseAndTextsTests
 
     private static IEnumerable<Phrase> AllPhrases() =>
         typeof(Texts).GetFields(BindingFlags.Public | BindingFlags.Static).Select(field => field.GetValue(null)).OfType<Phrase>()
-            .Concat(Texts.Page.Select(word => word.Phrase));
+            .Concat(Texts.Page.Select(word => word.Phrase))
+            .Concat(Texts.PageCounts.SelectMany(line => new[] { line.Counted.One, line.Counted.Many }));
 
     private static string PageScriptText()
     {
@@ -90,7 +91,7 @@ public class ParseAndTextsTests
     public void Every_word_page_js_looks_up_exists()
     {
         var script = PageScriptText();
-        var keys = Texts.Page.Select(w => w.Key).ToHashSet();
+        var keys = Texts.Page.Select(w => w.Key).Concat(Texts.PageCounts.Select(c => c.Name)).ToHashSet();
         var looked = Regex.Matches(script, @"say\('([A-Za-z0-9]+)'(?!\s*\+)").Select(m => m.Groups[1].Value);
         var tabled = Regex.Matches(script, @"'((?:tab|col|n)[A-Z][A-Za-z0-9]*|spoilFirst|freshFirst|rawOnly|haveOnly)'").Select(m => m.Groups[1].Value);
         var used = looked.Concat(tabled).Concat(new[] { "tier0", "tier1", "tier2" }).ToList();
