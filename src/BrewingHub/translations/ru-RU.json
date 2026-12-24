@@ -1,0 +1,617 @@
+{
+  "format": 1,
+  "language": "ru-RU",
+  "name": "Русский",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "BrewingHub.Texts.NoGame": {
+      "en": "Load a game first.",
+      "zh": "请先载入游戏。",
+      "text": "Сначала загрузите игру."
+    },
+    "BrewingHub.Texts.NotReady": {
+      "en": "Can't brew right now: {0}.",
+      "zh": "现在无法酿酒：{0}。",
+      "text": "Сейчас варить нельзя: {0}."
+    },
+    "BrewingHub.Texts.Away": {
+      "en": "you are not at home",
+      "zh": "你不在家中",
+      "text": "вы не дома"
+    },
+    "BrewingHub.Texts.ReadFailed": {
+      "en": "your food could not be read, see BepInEx/LogOutput.log",
+      "zh": "无法读取食材，详见 BepInEx/LogOutput.log",
+      "text": "не удалось прочитать вашу еду, см. BepInEx/LogOutput.log"
+    },
+    "BrewingHub.Texts.Failed": {
+      "en": "Brewing Hub failed, see BepInEx/LogOutput.log.",
+      "zh": "Brewing Hub 出错，详见 BepInEx/LogOutput.log。",
+      "text": "Ошибка Brewing Hub, см. BepInEx/LogOutput.log."
+    },
+    "BrewingHub.Texts.NoBarrel": {
+      "en": "Open a brewing barrel first.",
+      "zh": "请先打开酿酒桶。",
+      "text": "Сначала откройте бочку для варки."
+    },
+    "BrewingHub.Texts.Busy": {
+      "en": "This barrel is brewing.",
+      "zh": "这个酿酒桶正在酿造。",
+      "text": "В этой бочке уже идёт варка."
+    },
+    "BrewingHub.Texts.CollectFirst": {
+      "en": "Collect the bottles first.",
+      "zh": "请先取出酒瓶。",
+      "text": "Сначала заберите бутылки."
+    },
+    "BrewingHub.Texts.NotDone": {
+      "en": "This barrel has nothing ready.",
+      "zh": "这个酿酒桶还没有酿好。",
+      "text": "В этой бочке ещё ничего не готово."
+    },
+    "BrewingHub.Texts.NotEnough": {
+      "en": "Not enough fresh food for a barrel of {0}.",
+      "zh": "新鲜食材不够酿一桶{0}。",
+      "text": "Не хватает свежей еды на бочку: {0}."
+    },
+    "BrewingHub.Texts.EmptyRefused": {
+      "en": "The food in the barrel could not go back to your bag, so nothing was loaded.",
+      "zh": "桶里的食材放不回背包，所以没有放入新食材。",
+      "text": "Еду из бочки не удалось вернуть в сумку, поэтому ничего не загружено."
+    },
+    "BrewingHub.Texts.Filled": {
+      "en": "The barrel is filled for {0}.",
+      "zh": "已为{0}装好酿酒桶。",
+      "text": "Бочка заполнена: {0}."
+    },
+    "BrewingHub.Texts.Overfilled": {
+      "en": "Moved {0} instead of the planned {1}. Check the barrel before you start it.",
+      "zh": "放入了 {0} 份，计划是 {1} 份。开酿前请检查酿酒桶。",
+      "text": "Перемещено {0} вместо {1} по плану. Проверьте бочку перед запуском."
+    },
+    "BrewingHub.Texts.MovedSome": {
+      "en": "Moved {0} of {1}. The game would not take the rest.",
+      "zh": "已放入 {0}/{1} 份，其余被游戏拒绝。",
+      "text": "Перемещено {0} из {1}. Остальное игра не приняла."
+    },
+    "BrewingHub.Texts.NoneLeft": {
+      "en": "No fresh {0} left.",
+      "zh": "没有新鲜的{0}了。",
+      "text": "Свежего не осталось: {0}."
+    },
+    "BrewingHub.Texts.MoveRefused": {
+      "en": "The game would not move that item.",
+      "zh": "游戏拒绝了这次移动。",
+      "text": "Игра не дала переместить этот предмет."
+    },
+    "BrewingHub.Texts.Added": {
+      "en": "Added {0} from {1}.",
+      "zh": "已从{1}加入{0}。",
+      "text": "Добавлено: {0}. Откуда: {1}."
+    },
+    "BrewingHub.Texts.NotInBarrel": {
+      "en": "No {0} in the barrel.",
+      "zh": "桶里没有{0}。",
+      "text": "В бочке этого нет: {0}."
+    },
+    "BrewingHub.Texts.Removed": {
+      "en": "Put {0} back in your bag.",
+      "zh": "已把{0}取回背包。",
+      "text": "Возвращено в сумку: {0}."
+    },
+    "BrewingHub.Texts.AlreadyEmpty": {
+      "en": "The barrel is empty.",
+      "zh": "酿酒桶是空的。",
+      "text": "Бочка пуста."
+    },
+    "BrewingHub.Texts.Emptied": {
+      "en": "Moved everything in the barrel to your bag.",
+      "zh": "已把桶里的食材全部取回背包。",
+      "text": "Всё из бочки перемещено в сумку."
+    },
+    "BrewingHub.Texts.CollectRefused": {
+      "en": "The game did not give you any bottles.",
+      "zh": "游戏没有给出酒瓶。",
+      "text": "Игра не выдала бутылок."
+    },
+    "BrewingHub.Texts.Collected": {
+      "en": "Collected {0} {1}.",
+      "zh": "已取出 {0} 瓶{1}。",
+      "text": "Забрано: {1}, {0} шт."
+    },
+    "BrewingHub.Texts.NotStarted": {
+      "en": "The barrel is filled but did not start. Start it by hand.",
+      "zh": "已装好酿酒桶，但没有开始酿造。请手动开始。",
+      "text": "Бочка заполнена, но варка не началась. Запустите её вручную."
+    },
+    "BrewingHub.Texts.Started": {
+      "en": "Started a barrel of {0}.",
+      "zh": "已开始酿一桶{0}。",
+      "text": "Варка началась: {0}."
+    },
+    "BrewingHub.Texts.Drink": {
+      "en": "drink",
+      "zh": "酒",
+      "text": "напиток"
+    },
+    "BrewingHub.Texts.AgainOn": {
+      "en": "{0} will brew again when collected.",
+      "zh": "{0}取出后会再酿一桶。",
+      "text": "{0}: после сбора варка начнётся снова."
+    },
+    "BrewingHub.Texts.NoRepeat": {
+      "en": "Brew again only repeats Poor, Average and Strong drinks.",
+      "zh": "再酿一桶只会酿劣质、普通和烈性这三种酒。",
+      "text": "Повторная варка работает только для напитков «Плохое», «Обычно» и «Сильный»."
+    },
+    "BrewingHub.Texts.AgainOff": {
+      "en": "{0} will not brew again when collected.",
+      "zh": "{0}取出后不会再酿。",
+      "text": "{0}: после сбора варка не повторится."
+    },
+    "BrewingHub.Texts.ToastSource": {
+      "en": "Brewing Hub",
+      "zh": "酿酒中心",
+      "text": "Brewing Hub"
+    },
+    "BrewingHub.Texts.BarrelReady": {
+      "en": "{0} is ready: {1} {2}.",
+      "zh": "{0}已酿好：{1} 瓶{2}。",
+      "text": "{0}: готово. {2}, {1} шт."
+    },
+    "BrewingHub.Texts.BrewAgainStarted": {
+      "en": "{0}: {1}",
+      "zh": "{0}：{1}",
+      "text": "{0}: {1}"
+    },
+    "BrewingHub.Texts.BottlesStored": {
+      "en": "Put {0} {1} away in {2}.",
+      "zh": "已把 {0} 瓶{1}放进{2}。",
+      "text": "Убрано: {1}, {0} шт. Куда: {2}."
+    },
+    "BrewingHub.Texts.Bag": {
+      "en": "Bag",
+      "zh": "背包",
+      "text": "Сумка"
+    },
+    "BrewingHub.Texts.Storage": {
+      "en": "Storage",
+      "zh": "储物",
+      "text": "Хранилище"
+    },
+    "BrewingHub.Texts.Barrel": {
+      "en": "Brewing Barrel",
+      "zh": "酿酒桶",
+      "text": "Бочка для варки"
+    },
+    "BrewingHub.Texts.Page.tabNow": {
+      "en": "Brew now",
+      "zh": "现在能酿",
+      "text": "Сейчас"
+    },
+    "BrewingHub.Texts.Page.tabRecipes": {
+      "en": "Recipes",
+      "zh": "酒谱",
+      "text": "Рецепты"
+    },
+    "BrewingHub.Texts.Page.tabIngs": {
+      "en": "Ingredients",
+      "zh": "食材",
+      "text": "Ингредиенты"
+    },
+    "BrewingHub.Texts.Page.tabBarrels": {
+      "en": "Barrels",
+      "zh": "酿酒桶",
+      "text": "Бочки"
+    },
+    "BrewingHub.Texts.Page.tier0": {
+      "en": "Poor",
+      "zh": "劣质",
+      "text": "Плохое"
+    },
+    "BrewingHub.Texts.Page.tier1": {
+      "en": "Average",
+      "zh": "普通",
+      "text": "Обычно"
+    },
+    "BrewingHub.Texts.Page.tier2": {
+      "en": "Strong",
+      "zh": "烈性",
+      "text": "Сильный"
+    },
+    "BrewingHub.Texts.Page.quality": {
+      "en": "Quality",
+      "zh": "品质",
+      "text": "Качество"
+    },
+    "BrewingHub.Texts.Page.morale": {
+      "en": "Morale",
+      "zh": "心态",
+      "text": "Мораль"
+    },
+    "BrewingHub.Texts.Page.satiety": {
+      "en": "Satiety",
+      "zh": "饱腹",
+      "text": "Сытость"
+    },
+    "BrewingHub.Texts.Page.addFood": {
+      "en": "add food to see the drink",
+      "zh": "放入食材后显示酿出的酒",
+      "text": "добавьте еду, чтобы увидеть напиток"
+    },
+    "BrewingHub.Texts.Page.nextAt": {
+      "en": "{0} at {1}",
+      "zh": "{1} 起为{0}",
+      "text": "{0} с {1}"
+    },
+    "BrewingHub.Texts.Page.best": {
+      "en": "best drink",
+      "zh": "最好的酒",
+      "text": "лучший напиток"
+    },
+    "BrewingHub.Texts.Page.makes": {
+      "en": "makes {0}",
+      "zh": "酿成{0}",
+      "text": "выйдет: {0}"
+    },
+    "BrewingHub.Texts.Page.over": {
+      "en": "over {0} satiety",
+      "zh": "共 {0} 饱腹",
+      "text": "на {0} сытости"
+    },
+    "BrewingHub.Texts.Page.wasted": {
+      "en": "{0} satiety is left over",
+      "zh": "{0} 饱腹装不满一瓶",
+      "text": "лишняя сытость: {0}"
+    },
+    "BrewingHub.Texts.Page.moreFills": {
+      "en": "add {0} more for bottle {1}",
+      "zh": "再加 {0} 可装满第 {1} 瓶",
+      "text": "ещё {0} до бутылки № {1}"
+    },
+    "BrewingHub.Texts.Page.full": {
+      "en": "the barrel is full at {0} bottles",
+      "zh": "酿酒桶最多 {0} 瓶，已满",
+      "text": "бочка полна, бутылок: {0}"
+    },
+    "BrewingHub.Texts.Page.tooLittle": {
+      "en": "needs {0} satiety to start",
+      "zh": "至少需要 {0} 饱腹才能开始",
+      "text": "для запуска нужно {0} сытости"
+    },
+    "BrewingHub.Texts.Page.below": {
+      "en": "below {0}",
+      "zh": "低于 {0}",
+      "text": "ниже {0}"
+    },
+    "BrewingHub.Texts.Page.orMore": {
+      "en": "{0}+",
+      "zh": "{0} 及以上",
+      "text": "{0}+"
+    },
+    "BrewingHub.Texts.Page.readyIn": {
+      "en": "Ready in {0}",
+      "zh": "{0}后酿好",
+      "text": "Готово через {0}"
+    },
+    "BrewingHub.Texts.Page.startNow": {
+      "en": "Start now: ready in {0}",
+      "zh": "现在开始：{0}后酿好",
+      "text": "Если начать сейчас: готово через {0}"
+    },
+    "BrewingHub.Texts.Page.toBag": {
+      "en": "to bag",
+      "zh": "回背包",
+      "text": "в сумку"
+    },
+    "BrewingHub.Texts.Page.nAdd": {
+      "en": "Add {0} {1}: {2} x{3}",
+      "zh": "加入 {0} 份{1}：{2} x{3}",
+      "text": "Добавить {1}, {0} шт.: {2} x{3}"
+    },
+    "BrewingHub.Texts.Page.nRemove": {
+      "en": "Take out {0} {1}: {2} x{3}",
+      "zh": "取出 {0} 份{1}：{2} x{3}",
+      "text": "Убрать {1}, {0} шт.: {2} x{3}"
+    },
+    "BrewingHub.Texts.Page.again": {
+      "en": "Collect and brew again",
+      "zh": "取出并再酿一桶",
+      "text": "Забрать и сварить снова"
+    },
+    "BrewingHub.Texts.Page.againWhen": {
+      "en": "Brew again when collected",
+      "zh": "取出后再酿一桶",
+      "text": "Варить снова после сбора"
+    },
+    "BrewingHub.Texts.Page.empty": {
+      "en": "Empty to bag",
+      "zh": "全部取回背包",
+      "text": "Всё в сумку"
+    },
+    "BrewingHub.Texts.Page.nowNote": {
+      "en": "The best barrel of each drink you can make from your bag and every storage. Each one makes the most bottles from the fewest foods, with as little waste as possible.",
+      "zh": "用背包和所有储物能酿出的每种酒的最佳一桶。每一桶都用最少的食材装出最多的瓶数，尽量不浪费。",
+      "text": "Лучшая бочка каждого напитка, который можно сварить из еды в сумке и всех хранилищах. Каждая даёт больше всего бутылок из наименьшего количества еды и почти без отходов."
+    },
+    "BrewingHub.Texts.Page.spoilFirst": {
+      "en": "If two foods make an equally good barrel, the one closer to spoiling goes in.",
+      "zh": "两种食材酿出的一桶一样好时，优先放入快变质的那种。",
+      "text": "Если два продукта дают одинаково хорошую бочку, берётся тот, что раньше испортится."
+    },
+    "BrewingHub.Texts.Page.freshFirst": {
+      "en": "If two foods make an equally good barrel, the fresher one goes in.",
+      "zh": "两种食材酿出的一桶一样好时，优先放入更新鲜的那种。",
+      "text": "Если два продукта дают одинаково хорошую бочку, берётся более свежий."
+    },
+    "BrewingHub.Texts.Page.noPlan": {
+      "en": "Not enough fresh food for this drink",
+      "zh": "新鲜食材不够酿这种酒",
+      "text": "Не хватает свежей еды для этого напитка"
+    },
+    "BrewingHub.Texts.Page.load": {
+      "en": "Load",
+      "zh": "放入",
+      "text": "Загрузить"
+    },
+    "BrewingHub.Texts.Page.loadNote": {
+      "en": "Load puts what is in the barrel back in your bag first, then fills it from the places shown.",
+      "zh": "「放入」会先把桶里的食材取回背包，再从显示的位置装桶。",
+      "text": "«Загрузить» сначала возвращает содержимое бочки в сумку, а потом заполняет её из указанных мест."
+    },
+    "BrewingHub.Texts.Page.hoursShort": {
+      "en": "{0}h",
+      "zh": "{0}小时",
+      "text": "{0} ч"
+    },
+    "BrewingHub.Texts.Page.daysHours": {
+      "en": "{0}d {1}h",
+      "zh": "{0}天{1}小时",
+      "text": "{0} д {1} ч"
+    },
+    "BrewingHub.Texts.Page.recipesNote": {
+      "en": "The drink you get depends on the barrel's quality, which is its total morale divided by its total satiety. Each bottle takes {0} satiety, and a barrel holds up to {1} bottles.",
+      "zh": "酿出哪种酒取决于这桶的品质，也就是总心态除以总饱腹。每瓶需要 {0} 饱腹，一桶最多 {1} 瓶。",
+      "text": "Напиток зависит от качества бочки: это вся мораль, делённая на всю сытость. На каждую бутылку уходит {0} сытости, а бутылок в бочке не больше {1}."
+    },
+    "BrewingHub.Texts.Page.band": {
+      "en": "quality {0}",
+      "zh": "品质 {0}",
+      "text": "качество {0}"
+    },
+    "BrewingHub.Texts.Page.noneNow": {
+      "en": "can't make any now",
+      "zh": "现在酿不了",
+      "text": "сейчас не сварить"
+    },
+    "BrewingHub.Texts.Page.goodFor": {
+      "en": "Best foods",
+      "zh": "最适合的食材",
+      "text": "Лучшие продукты"
+    },
+    "BrewingHub.Texts.Page.usedIn": {
+      "en": "Used in",
+      "zh": "可用于",
+      "text": "Применение"
+    },
+    "BrewingHub.Texts.Page.talents": {
+      "en": "With your talents",
+      "zh": "计入天赋后",
+      "text": "С вашими талантами"
+    },
+    "BrewingHub.Texts.Page.speedCut": {
+      "en": "Brewing time -{0}%",
+      "zh": "酿酒所需时间缩短{0}%",
+      "text": "Время варки -{0}%"
+    },
+    "BrewingHub.Texts.Page.perBottle": {
+      "en": "Satiety per bottle: {0}",
+      "zh": "每瓶所需饱腹：{0}",
+      "text": "Сытость на бутылку: {0}"
+    },
+    "BrewingHub.Texts.Page.lines": {
+      "en": "The drink changes at quality {0} and {1}",
+      "zh": "品质到 {0} 和 {1} 时换成更好的酒",
+      "text": "Напиток меняется при качестве {0} и {1}"
+    },
+    "BrewingHub.Texts.Page.search": {
+      "en": "Search ingredients",
+      "zh": "搜索食材",
+      "text": "Поиск ингредиентов"
+    },
+    "BrewingHub.Texts.Page.rawOnly": {
+      "en": "Raw food",
+      "zh": "生食材",
+      "text": "Сырая еда"
+    },
+    "BrewingHub.Texts.Page.haveOnly": {
+      "en": "Have",
+      "zh": "已有",
+      "text": "Есть"
+    },
+    "BrewingHub.Texts.Page.colIng": {
+      "en": "Ingredient",
+      "zh": "食材",
+      "text": "Ингредиент"
+    },
+    "BrewingHub.Texts.Page.colSat": {
+      "en": "Sat",
+      "zh": "饱腹",
+      "text": "Сыт."
+    },
+    "BrewingHub.Texts.Page.colMood": {
+      "en": "Mor",
+      "zh": "心态",
+      "text": "Мор."
+    },
+    "BrewingHub.Texts.Page.colQual": {
+      "en": "Qual",
+      "zh": "品质",
+      "text": "Кач."
+    },
+    "BrewingHub.Texts.Page.colPer": {
+      "en": "/btl",
+      "zh": "每瓶",
+      "text": "/бут."
+    },
+    "BrewingHub.Texts.Page.colTo": {
+      "en": "to {0}",
+      "zh": "到{0}",
+      "text": "до: {0}"
+    },
+    "BrewingHub.Texts.Page.colKeeps": {
+      "en": "stays {0}",
+      "zh": "保持{0}",
+      "text": "пока {0}"
+    },
+    "BrewingHub.Texts.Page.ingsNote": {
+      "en": "{0} of {1} ingredients. Click a row to add one to the barrel.",
+      "zh": "共 {1} 种食材，显示 {0} 种。点击一行可放一份进桶。",
+      "text": "Ингредиенты: {0} из {1}. Нажмите на строку, чтобы добавить одну штуку в бочку."
+    },
+    "BrewingHub.Texts.Page.barrelsNote": {
+      "en": "Every brewing barrel in your base.",
+      "zh": "基地里的所有酿酒桶。",
+      "text": "Все бочки для варки на вашей базе."
+    },
+    "BrewingHub.Texts.Page.emptyBarrel": {
+      "en": "Empty",
+      "zh": "空",
+      "text": "Пусто"
+    },
+    "BrewingHub.Texts.Page.nothing": {
+      "en": "Nothing brewing",
+      "zh": "没有在酿",
+      "text": "Ничего не варится"
+    },
+    "BrewingHub.Texts.Page.hoursLeft": {
+      "en": "{0} left",
+      "zh": "还剩 {0}",
+      "text": "осталось: {0}"
+    },
+    "BrewingHub.Texts.Page.ready": {
+      "en": "Ready",
+      "zh": "已酿好",
+      "text": "Готово"
+    },
+    "BrewingHub.Texts.Page.collect": {
+      "en": "Collect",
+      "zh": "取出",
+      "text": "Забрать"
+    },
+    "BrewingHub.Texts.Page.thisOne": {
+      "en": "(this one)",
+      "zh": "（当前）",
+      "text": "(эта)"
+    },
+    "BrewingHub.Texts.Page.tipMorale": {
+      "en": "Morale {0}, quality {1}",
+      "zh": "心态 {0}，品质 {1}",
+      "text": "Мораль {0}, качество {1}"
+    },
+    "BrewingHub.Texts.Page.tipAlone": {
+      "en": "On its own: {0}, {1} per bottle",
+      "zh": "单独酿：{0}，每瓶 {1} 个",
+      "text": "Отдельно: {0}, {1} шт. на бутылку"
+    },
+    "BrewingHub.Texts.Page.startedWith": {
+      "en": "In the barrel: {0}",
+      "zh": "桶中：{0}",
+      "text": "В бочке: {0}"
+    },
+    "BrewingHub.Texts.Page.listComma": {
+      "en": ", ",
+      "zh": "、",
+      "text": ", "
+    },
+    "BrewingHub.Texts.Page.clause": {
+      "en": "{0}, {1}",
+      "zh": "{0}，{1}",
+      "text": "{0}, {1}"
+    },
+    "BrewingHub.Texts.Page.twoSentences": {
+      "en": "{0} {1}",
+      "zh": "{0}{1}",
+      "text": "{0} {1}"
+    },
+    "BrewingHub.Texts.PageCounts.bottles.One": {
+      "en": "{0} bottle",
+      "zh": "{0} 瓶",
+      "text": "{0} бутылка"
+    },
+    "BrewingHub.Texts.PageCounts.bottles.Many": {
+      "en": "{0} bottles",
+      "zh": "{0} 瓶",
+      "text": "{0} бутылок",
+      "counts": {
+        "one": "{0} бутылка",
+        "few": "{0} бутылки",
+        "many": "{0} бутылок",
+        "other": "{0} бутылки"
+      }
+    },
+    "BrewingHub.Texts.PageCounts.canMake.One": {
+      "en": "can make {0} bottle",
+      "zh": "能酿 {0} 瓶",
+      "text": "хватит на {0} бутылку"
+    },
+    "BrewingHub.Texts.PageCounts.canMake.Many": {
+      "en": "can make {0} bottles",
+      "zh": "能酿 {0} 瓶",
+      "text": "хватит на {0} бутылок",
+      "counts": {
+        "one": "хватит на {0} бутылку",
+        "few": "хватит на {0} бутылки",
+        "many": "хватит на {0} бутылок",
+        "other": "хватит на {0} бутылки"
+      }
+    },
+    "BrewingHub.Texts.PageCounts.asks.One": {
+      "en": "Asked for in {0} relief request",
+      "zh": "{0} 个救济委托需要它",
+      "text": "Нужен для {0} запроса о помощи"
+    },
+    "BrewingHub.Texts.PageCounts.asks.Many": {
+      "en": "Asked for in {0} relief requests",
+      "zh": "{0} 个救济委托需要它",
+      "text": "Нужен для {0} запросов о помощи",
+      "counts": {
+        "one": "Нужен для {0} запроса о помощи",
+        "few": "Нужен для {0} запросов о помощи",
+        "many": "Нужен для {0} запросов о помощи",
+        "other": "Нужен для {0} запроса о помощи"
+      }
+    },
+    "BrewingHub.about.Name": {
+      "en": "Brewing Hub",
+      "zh": "酿酒中心",
+      "text": "Brewing Hub"
+    },
+    "BrewingHub.about.Description": {
+      "en": "A better brewing barrel screen. As you fill a barrel, it shows the drink, the quality, the bottles and the brewing time, with one-click changes that make a better drink or one more bottle. Brew now shows the best barrel of Poor, Average and Strong you can make from your bag and home storage, and Load fills it for you. The Recipes, Ingredients and Barrels tabs show what each drink is for, the numbers for each food and every barrel in your base. Collect and brew again in one click, or set a barrel to brew again when collected.",
+      "zh": "更好的酿酒桶界面。装桶时直接显示酿出的酒、品质、瓶数和酿造时间，并提供一键调整，酿出更好的酒或多一瓶。「现在能酿」显示用背包和家中储物能酿出的劣质、普通和烈性酒的最佳一桶，点「放入」即可装桶。「酒谱」「食材」「酿酒桶」标签页显示每种酒的用途、每种食材的数值，以及基地里的每个酿酒桶。一键取出并再酿一桶，或设置酿酒桶取出后自动再酿。",
+      "text": "Более удобный экран бочки для варки. Пока вы заполняете бочку, он показывает напиток, качество, число бутылок и время варки, а также изменения в один клик, которые дают напиток лучше или ещё одну бутылку. Вкладка «Сейчас» показывает лучшие бочки «Плохое», «Обычно» и «Сильный», которые можно сварить из еды в сумке и домашних хранилищах, а «Загрузить» заполняет бочку за вас. Вкладки «Рецепты», «Ингредиенты» и «Бочки» показывают, для чего нужен каждый напиток, цифры по каждому продукту и все бочки на базе. Забирайте бутылки и варите снова в один клик или настройте бочку так, чтобы после сбора она варила снова."
+    },
+    "BrewingHub.config.Diagnostics.LogToFile": {
+      "en": "When true, what Brewing Hub does is also written to BepInEx\\brewing-hub.log, which is kept between game starts. Turn it on when reporting a problem.",
+      "zh": "设为 true 时，Brewing Hub 的操作也会写入 BepInEx\\brewing-hub.log，该文件在重启游戏后保留。报告问题时再打开。",
+      "text": "При true действия Brewing Hub также записываются в BepInEx\\brewing-hub.log, и этот файл сохраняется между запусками игры. Включайте, когда сообщаете о проблеме."
+    },
+    "BrewingHub.config.General.FillSpoilingFirst": {
+      "en": "When true, the food closest to spoiling goes in first. When false, the freshest food goes in first. Load always picks the barrel with the most bottles from the fewest foods and the least waste, so this only decides between foods that make an equally good barrel. Adding one food at a time, with a one-click button or a row on Ingredients, takes from the stack closest to spoiling, or the freshest.",
+      "zh": "设为 true 时，优先放入快变质的食材。设为 false 时，优先放入最新鲜的食材。「放入」总是选瓶数最多、所用食材最少、浪费最少的一桶，所以这项只在两种食材能酿出一样好的一桶时起作用。一次加入一份（一键按钮或在「食材」里点一行）时，也会从最快变质（或最新鲜）的那一堆取。",
+      "text": "При true сначала берётся еда, которая раньше всех испортится. При false сначала берётся самая свежая. «Загрузить» всегда выбирает бочку, где больше всего бутылок, меньше всего еды и меньше всего отходов, поэтому настройка лишь решает, какой из продуктов взять, если бочка выходит одинаково хорошей. Когда вы добавляете еду по одной штуке кнопкой в один клик или строкой на вкладке «Ингредиенты», она тоже берётся из стопки, которая раньше всех испортится, или из самой свежей."
+    },
+    "BrewingHub.config.General.PutBottlesAway": {
+      "en": "When true, collecting a barrel moves every bottle of that drink in your bag to a home storage that already holds it. With no such storage, they stay in your bag.",
+      "zh": "设为 true 时，取出一桶酒时会把背包里所有这种酒移到已经放有这种酒的家中储物里。没有这样的储物时，酒留在背包里。",
+      "text": "При true, когда вы забираете напиток из бочки, все его бутылки из сумки перемещаются в домашнее хранилище, где он уже есть. Если такого хранилища нет, они остаются в сумке."
+    },
+    "BrewingHub.config.Interface.UiScale": {
+      "en": "How big Brewing Hub's windows, panels and messages are, in percent, from 75 to 200. Set it to 0 to use the UiScale setting from Exiled's Toolkit instead.",
+      "zh": "Brewing Hub 的窗口、面板和提示的大小（百分比），范围 75 到 200。设为 0 时改用 Exiled's Toolkit 的 UiScale 设置。",
+      "text": "Размер окон, панелей и сообщений Brewing Hub, в процентах, от 75 до 200. При 0 берётся настройка UiScale из Exiled's Toolkit."
+    }
+  }
+}

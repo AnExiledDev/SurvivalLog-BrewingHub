@@ -1,0 +1,608 @@
+{
+  "format": 1,
+  "language": "ko-KR",
+  "name": "한국어",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "BrewingHub.Texts.NoGame": {
+      "en": "Load a game first.",
+      "zh": "请先载入游戏。",
+      "text": "먼저 게임을 불러오세요."
+    },
+    "BrewingHub.Texts.NotReady": {
+      "en": "Can't brew right now: {0}.",
+      "zh": "现在无法酿酒：{0}。",
+      "text": "지금은 양조할 수 없습니다: {0}."
+    },
+    "BrewingHub.Texts.Away": {
+      "en": "you are not at home",
+      "zh": "你不在家中",
+      "text": "집에 있지 않습니다"
+    },
+    "BrewingHub.Texts.ReadFailed": {
+      "en": "your food could not be read, see BepInEx/LogOutput.log",
+      "zh": "无法读取食材，详见 BepInEx/LogOutput.log",
+      "text": "음식을 읽을 수 없습니다. BepInEx/LogOutput.log를 확인하세요"
+    },
+    "BrewingHub.Texts.Failed": {
+      "en": "Brewing Hub failed, see BepInEx/LogOutput.log.",
+      "zh": "Brewing Hub 出错，详见 BepInEx/LogOutput.log。",
+      "text": "Brewing Hub에 오류가 발생했습니다. BepInEx/LogOutput.log를 확인하세요."
+    },
+    "BrewingHub.Texts.NoBarrel": {
+      "en": "Open a brewing barrel first.",
+      "zh": "请先打开酿酒桶。",
+      "text": "먼저 양조통을 여세요."
+    },
+    "BrewingHub.Texts.Busy": {
+      "en": "This barrel is brewing.",
+      "zh": "这个酿酒桶正在酿造。",
+      "text": "이 양조통은 양조 중입니다."
+    },
+    "BrewingHub.Texts.CollectFirst": {
+      "en": "Collect the bottles first.",
+      "zh": "请先取出酒瓶。",
+      "text": "먼저 술병을 수거하세요."
+    },
+    "BrewingHub.Texts.NotDone": {
+      "en": "This barrel has nothing ready.",
+      "zh": "这个酿酒桶还没有酿好。",
+      "text": "이 양조통에는 완성된 술이 없습니다."
+    },
+    "BrewingHub.Texts.NotEnough": {
+      "en": "Not enough fresh food for a barrel of {0}.",
+      "zh": "新鲜食材不够酿一桶{0}。",
+      "text": "{0} 한 통을 만들 신선한 음식이 부족합니다."
+    },
+    "BrewingHub.Texts.EmptyRefused": {
+      "en": "The food in the barrel could not go back to your bag, so nothing was loaded.",
+      "zh": "桶里的食材放不回背包，所以没有放入新食材。",
+      "text": "양조통 안의 음식을 가방으로 되돌릴 수 없어 아무것도 넣지 않았습니다."
+    },
+    "BrewingHub.Texts.Filled": {
+      "en": "The barrel is filled for {0}.",
+      "zh": "已为{0}装好酿酒桶。",
+      "text": "양조통에 {0} 재료를 채웠습니다."
+    },
+    "BrewingHub.Texts.Overfilled": {
+      "en": "Moved {0} instead of the planned {1}. Check the barrel before you start it.",
+      "zh": "放入了 {0} 份，计划是 {1} 份。开酿前请检查酿酒桶。",
+      "text": "계획한 {1}개가 아니라 {0}개를 옮겼습니다. 시작하기 전에 양조통을 확인하세요."
+    },
+    "BrewingHub.Texts.MovedSome": {
+      "en": "Moved {0} of {1}. The game would not take the rest.",
+      "zh": "已放入 {0}/{1} 份，其余被游戏拒绝。",
+      "text": "{1}개 중 {0}개를 옮겼습니다. 나머지는 게임이 받지 않았습니다."
+    },
+    "BrewingHub.Texts.NoneLeft": {
+      "en": "No fresh {0} left.",
+      "zh": "没有新鲜的{0}了。",
+      "text": "신선한 {0}이(가) 없습니다."
+    },
+    "BrewingHub.Texts.MoveRefused": {
+      "en": "The game would not move that item.",
+      "zh": "游戏拒绝了这次移动。",
+      "text": "게임이 그 아이템을 옮기지 못하게 했습니다."
+    },
+    "BrewingHub.Texts.Added": {
+      "en": "Added {0} from {1}.",
+      "zh": "已从{1}加入{0}。",
+      "text": "{1}에서 {0}을(를) 넣었습니다."
+    },
+    "BrewingHub.Texts.NotInBarrel": {
+      "en": "No {0} in the barrel.",
+      "zh": "桶里没有{0}。",
+      "text": "양조통에 {0}이(가) 없습니다."
+    },
+    "BrewingHub.Texts.Removed": {
+      "en": "Put {0} back in your bag.",
+      "zh": "已把{0}取回背包。",
+      "text": "{0}을(를) 가방에 다시 넣었습니다."
+    },
+    "BrewingHub.Texts.AlreadyEmpty": {
+      "en": "The barrel is empty.",
+      "zh": "酿酒桶是空的。",
+      "text": "양조통이 비어 있습니다."
+    },
+    "BrewingHub.Texts.Emptied": {
+      "en": "Moved everything in the barrel to your bag.",
+      "zh": "已把桶里的食材全部取回背包。",
+      "text": "양조통에 든 것을 모두 가방으로 옮겼습니다."
+    },
+    "BrewingHub.Texts.CollectRefused": {
+      "en": "The game did not give you any bottles.",
+      "zh": "游戏没有给出酒瓶。",
+      "text": "게임이 술병을 주지 않았습니다."
+    },
+    "BrewingHub.Texts.Collected": {
+      "en": "Collected {0} {1}.",
+      "zh": "已取出 {0} 瓶{1}。",
+      "text": "{1} {0}병을 수거했습니다."
+    },
+    "BrewingHub.Texts.NotStarted": {
+      "en": "The barrel is filled but did not start. Start it by hand.",
+      "zh": "已装好酿酒桶，但没有开始酿造。请手动开始。",
+      "text": "양조통을 채웠지만 양조가 시작되지 않았습니다. 직접 시작하세요."
+    },
+    "BrewingHub.Texts.Started": {
+      "en": "Started a barrel of {0}.",
+      "zh": "已开始酿一桶{0}。",
+      "text": "{0} 한 통의 양조를 시작했습니다."
+    },
+    "BrewingHub.Texts.Drink": {
+      "en": "drink",
+      "zh": "酒",
+      "text": "술"
+    },
+    "BrewingHub.Texts.AgainOn": {
+      "en": "{0} will brew again when collected.",
+      "zh": "{0}取出后会再酿一桶。",
+      "text": "{0}: 수거하면 다시 양조합니다."
+    },
+    "BrewingHub.Texts.NoRepeat": {
+      "en": "Brew again only repeats Poor, Average and Strong drinks.",
+      "zh": "再酿一桶只会酿劣质、普通和烈性这三种酒。",
+      "text": "다시 양조는 '저품질', '보통', '강함' 술만 반복합니다."
+    },
+    "BrewingHub.Texts.AgainOff": {
+      "en": "{0} will not brew again when collected.",
+      "zh": "{0}取出后不会再酿。",
+      "text": "{0}: 수거해도 다시 양조하지 않습니다."
+    },
+    "BrewingHub.Texts.ToastSource": {
+      "en": "Brewing Hub",
+      "zh": "酿酒中心",
+      "text": "Brewing Hub"
+    },
+    "BrewingHub.Texts.BarrelReady": {
+      "en": "{0} is ready: {1} {2}.",
+      "zh": "{0}已酿好：{1} 瓶{2}。",
+      "text": "{0} 완성: {1} {2}병."
+    },
+    "BrewingHub.Texts.BrewAgainStarted": {
+      "en": "{0}: {1}",
+      "zh": "{0}：{1}",
+      "text": "{0}: {1}"
+    },
+    "BrewingHub.Texts.BottlesStored": {
+      "en": "Put {0} {1} away in {2}.",
+      "zh": "已把 {0} 瓶{1}放进{2}。",
+      "text": "{1} {0}병을 {2}에 넣었습니다."
+    },
+    "BrewingHub.Texts.Bag": {
+      "en": "Bag",
+      "zh": "背包",
+      "text": "가방"
+    },
+    "BrewingHub.Texts.Storage": {
+      "en": "Storage",
+      "zh": "储物",
+      "text": "보관함"
+    },
+    "BrewingHub.Texts.Barrel": {
+      "en": "Brewing Barrel",
+      "zh": "酿酒桶",
+      "text": "양조통"
+    },
+    "BrewingHub.Texts.Page.tabNow": {
+      "en": "Brew now",
+      "zh": "现在能酿",
+      "text": "지금 양조"
+    },
+    "BrewingHub.Texts.Page.tabRecipes": {
+      "en": "Recipes",
+      "zh": "酒谱",
+      "text": "레시피"
+    },
+    "BrewingHub.Texts.Page.tabIngs": {
+      "en": "Ingredients",
+      "zh": "食材",
+      "text": "재료"
+    },
+    "BrewingHub.Texts.Page.tabBarrels": {
+      "en": "Barrels",
+      "zh": "酿酒桶",
+      "text": "양조통"
+    },
+    "BrewingHub.Texts.Page.tier0": {
+      "en": "Poor",
+      "zh": "劣质",
+      "text": "저품질"
+    },
+    "BrewingHub.Texts.Page.tier1": {
+      "en": "Average",
+      "zh": "普通",
+      "text": "보통"
+    },
+    "BrewingHub.Texts.Page.tier2": {
+      "en": "Strong",
+      "zh": "烈性",
+      "text": "강함"
+    },
+    "BrewingHub.Texts.Page.quality": {
+      "en": "Quality",
+      "zh": "品质",
+      "text": "품질"
+    },
+    "BrewingHub.Texts.Page.morale": {
+      "en": "Morale",
+      "zh": "心态",
+      "text": "사기"
+    },
+    "BrewingHub.Texts.Page.satiety": {
+      "en": "Satiety",
+      "zh": "饱腹",
+      "text": "포만감"
+    },
+    "BrewingHub.Texts.Page.addFood": {
+      "en": "add food to see the drink",
+      "zh": "放入食材后显示酿出的酒",
+      "text": "음식을 넣으면 나올 술이 표시됩니다"
+    },
+    "BrewingHub.Texts.Page.nextAt": {
+      "en": "{0} at {1}",
+      "zh": "{1} 起为{0}",
+      "text": "{1}부터 {0}"
+    },
+    "BrewingHub.Texts.Page.best": {
+      "en": "best drink",
+      "zh": "最好的酒",
+      "text": "최고의 술"
+    },
+    "BrewingHub.Texts.Page.makes": {
+      "en": "makes {0}",
+      "zh": "酿成{0}",
+      "text": "결과: {0}"
+    },
+    "BrewingHub.Texts.Page.over": {
+      "en": "over {0} satiety",
+      "zh": "共 {0} 饱腹",
+      "text": "총 포만감 {0}"
+    },
+    "BrewingHub.Texts.Page.wasted": {
+      "en": "{0} satiety is left over",
+      "zh": "{0} 饱腹装不满一瓶",
+      "text": "포만감 {0} 남음"
+    },
+    "BrewingHub.Texts.Page.moreFills": {
+      "en": "add {0} more for bottle {1}",
+      "zh": "再加 {0} 可装满第 {1} 瓶",
+      "text": "{0} 더 넣으면 {1}번째 병"
+    },
+    "BrewingHub.Texts.Page.full": {
+      "en": "the barrel is full at {0} bottles",
+      "zh": "酿酒桶最多 {0} 瓶，已满",
+      "text": "양조통이 가득 참(최대 {0}병)"
+    },
+    "BrewingHub.Texts.Page.tooLittle": {
+      "en": "needs {0} satiety to start",
+      "zh": "至少需要 {0} 饱腹才能开始",
+      "text": "시작하려면 포만감 {0} 필요"
+    },
+    "BrewingHub.Texts.Page.below": {
+      "en": "below {0}",
+      "zh": "低于 {0}",
+      "text": "{0} 미만"
+    },
+    "BrewingHub.Texts.Page.orMore": {
+      "en": "{0}+",
+      "zh": "{0} 及以上",
+      "text": "{0} 이상"
+    },
+    "BrewingHub.Texts.Page.readyIn": {
+      "en": "Ready in {0}",
+      "zh": "{0}后酿好",
+      "text": "{0} 후 완성"
+    },
+    "BrewingHub.Texts.Page.startNow": {
+      "en": "Start now: ready in {0}",
+      "zh": "现在开始：{0}后酿好",
+      "text": "지금 시작하면 {0} 후 완성"
+    },
+    "BrewingHub.Texts.Page.toBag": {
+      "en": "to bag",
+      "zh": "回背包",
+      "text": "가방으로"
+    },
+    "BrewingHub.Texts.Page.nAdd": {
+      "en": "Add {0} {1}: {2} x{3}",
+      "zh": "加入 {0} 份{1}：{2} x{3}",
+      "text": "{1} {0}개 추가: {2} x{3}"
+    },
+    "BrewingHub.Texts.Page.nRemove": {
+      "en": "Take out {0} {1}: {2} x{3}",
+      "zh": "取出 {0} 份{1}：{2} x{3}",
+      "text": "{1} {0}개 빼기: {2} x{3}"
+    },
+    "BrewingHub.Texts.Page.again": {
+      "en": "Collect and brew again",
+      "zh": "取出并再酿一桶",
+      "text": "수거하고 다시 양조"
+    },
+    "BrewingHub.Texts.Page.againWhen": {
+      "en": "Brew again when collected",
+      "zh": "取出后再酿一桶",
+      "text": "수거하면 다시 양조"
+    },
+    "BrewingHub.Texts.Page.empty": {
+      "en": "Empty to bag",
+      "zh": "全部取回背包",
+      "text": "비워서 가방으로"
+    },
+    "BrewingHub.Texts.Page.nowNote": {
+      "en": "The best barrel of each drink you can make from your bag and every storage. Each one makes the most bottles from the fewest foods, with as little waste as possible.",
+      "zh": "用背包和所有储物能酿出的每种酒的最佳一桶。每一桶都用最少的食材装出最多的瓶数，尽量不浪费。",
+      "text": "가방과 모든 보관함의 음식으로 만들 수 있는 술마다 가장 좋은 한 통입니다. 가장 적은 음식으로 가장 많은 병을 만들고, 낭비를 최대한 줄입니다."
+    },
+    "BrewingHub.Texts.Page.spoilFirst": {
+      "en": "If two foods make an equally good barrel, the one closer to spoiling goes in.",
+      "zh": "两种食材酿出的一桶一样好时，优先放入快变质的那种。",
+      "text": "두 음식으로 똑같이 좋은 통이 나오면 더 빨리 상할 음식을 넣습니다."
+    },
+    "BrewingHub.Texts.Page.freshFirst": {
+      "en": "If two foods make an equally good barrel, the fresher one goes in.",
+      "zh": "两种食材酿出的一桶一样好时，优先放入更新鲜的那种。",
+      "text": "두 음식으로 똑같이 좋은 통이 나오면 더 신선한 음식을 넣습니다."
+    },
+    "BrewingHub.Texts.Page.noPlan": {
+      "en": "Not enough fresh food for this drink",
+      "zh": "新鲜食材不够酿这种酒",
+      "text": "이 술을 만들 신선한 음식이 부족합니다"
+    },
+    "BrewingHub.Texts.Page.load": {
+      "en": "Load",
+      "zh": "放入",
+      "text": "세팅"
+    },
+    "BrewingHub.Texts.Page.loadNote": {
+      "en": "Load puts what is in the barrel back in your bag first, then fills it from the places shown.",
+      "zh": "「放入」会先把桶里的食材取回背包，再从显示的位置装桶。",
+      "text": "'세팅'은 먼저 양조통에 든 것을 가방에 되돌린 다음, 표시된 곳에서 꺼내 채웁니다."
+    },
+    "BrewingHub.Texts.Page.hoursShort": {
+      "en": "{0}h",
+      "zh": "{0}小时",
+      "text": "{0}시간"
+    },
+    "BrewingHub.Texts.Page.daysHours": {
+      "en": "{0}d {1}h",
+      "zh": "{0}天{1}小时",
+      "text": "{0}일 {1}시간"
+    },
+    "BrewingHub.Texts.Page.recipesNote": {
+      "en": "The drink you get depends on the barrel's quality, which is its total morale divided by its total satiety. Each bottle takes {0} satiety, and a barrel holds up to {1} bottles.",
+      "zh": "酿出哪种酒取决于这桶的品质，也就是总心态除以总饱腹。每瓶需要 {0} 饱腹，一桶最多 {1} 瓶。",
+      "text": "어떤 술이 나오는지는 양조통의 품질로 정해집니다. 품질은 총 사기를 총 포만감으로 나눈 값입니다. 한 병에 포만감 {0}이(가) 들고, 한 통에는 최대 {1}병까지 나옵니다."
+    },
+    "BrewingHub.Texts.Page.band": {
+      "en": "quality {0}",
+      "zh": "品质 {0}",
+      "text": "품질 {0}"
+    },
+    "BrewingHub.Texts.Page.noneNow": {
+      "en": "can't make any now",
+      "zh": "现在酿不了",
+      "text": "지금은 불가"
+    },
+    "BrewingHub.Texts.Page.goodFor": {
+      "en": "Best foods",
+      "zh": "最适合的食材",
+      "text": "가장 좋은 음식"
+    },
+    "BrewingHub.Texts.Page.usedIn": {
+      "en": "Used in",
+      "zh": "可用于",
+      "text": "사용처"
+    },
+    "BrewingHub.Texts.Page.talents": {
+      "en": "With your talents",
+      "zh": "计入天赋后",
+      "text": "재능 적용 시"
+    },
+    "BrewingHub.Texts.Page.speedCut": {
+      "en": "Brewing time -{0}%",
+      "zh": "酿酒所需时间缩短{0}%",
+      "text": "양조 시간 -{0}%"
+    },
+    "BrewingHub.Texts.Page.perBottle": {
+      "en": "Satiety per bottle: {0}",
+      "zh": "每瓶所需饱腹：{0}",
+      "text": "병당 포만감: {0}"
+    },
+    "BrewingHub.Texts.Page.lines": {
+      "en": "The drink changes at quality {0} and {1}",
+      "zh": "品质到 {0} 和 {1} 时换成更好的酒",
+      "text": "품질 {0}와(과) {1}에서 술이 바뀝니다"
+    },
+    "BrewingHub.Texts.Page.search": {
+      "en": "Search ingredients",
+      "zh": "搜索食材",
+      "text": "재료 검색"
+    },
+    "BrewingHub.Texts.Page.rawOnly": {
+      "en": "Raw food",
+      "zh": "生食材",
+      "text": "생재료"
+    },
+    "BrewingHub.Texts.Page.haveOnly": {
+      "en": "Have",
+      "zh": "已有",
+      "text": "보유"
+    },
+    "BrewingHub.Texts.Page.colIng": {
+      "en": "Ingredient",
+      "zh": "食材",
+      "text": "재료"
+    },
+    "BrewingHub.Texts.Page.colSat": {
+      "en": "Sat",
+      "zh": "饱腹",
+      "text": "포만"
+    },
+    "BrewingHub.Texts.Page.colMood": {
+      "en": "Mor",
+      "zh": "心态",
+      "text": "사기"
+    },
+    "BrewingHub.Texts.Page.colQual": {
+      "en": "Qual",
+      "zh": "品质",
+      "text": "품질"
+    },
+    "BrewingHub.Texts.Page.colPer": {
+      "en": "/btl",
+      "zh": "每瓶",
+      "text": "/병"
+    },
+    "BrewingHub.Texts.Page.colTo": {
+      "en": "to {0}",
+      "zh": "到{0}",
+      "text": "{0}까지"
+    },
+    "BrewingHub.Texts.Page.colKeeps": {
+      "en": "stays {0}",
+      "zh": "保持{0}",
+      "text": "{0} 유지"
+    },
+    "BrewingHub.Texts.Page.ingsNote": {
+      "en": "{0} of {1} ingredients. Click a row to add one to the barrel.",
+      "zh": "共 {1} 种食材，显示 {0} 种。点击一行可放一份进桶。",
+      "text": "재료 {1}개 중 {0}개. 줄을 클릭하면 양조통에 하나 넣습니다."
+    },
+    "BrewingHub.Texts.Page.barrelsNote": {
+      "en": "Every brewing barrel in your base.",
+      "zh": "基地里的所有酿酒桶。",
+      "text": "기지에 있는 모든 양조통입니다."
+    },
+    "BrewingHub.Texts.Page.emptyBarrel": {
+      "en": "Empty",
+      "zh": "空",
+      "text": "비어 있음"
+    },
+    "BrewingHub.Texts.Page.nothing": {
+      "en": "Nothing brewing",
+      "zh": "没有在酿",
+      "text": "양조 중 아님"
+    },
+    "BrewingHub.Texts.Page.hoursLeft": {
+      "en": "{0} left",
+      "zh": "还剩 {0}",
+      "text": "{0} 남음"
+    },
+    "BrewingHub.Texts.Page.ready": {
+      "en": "Ready",
+      "zh": "已酿好",
+      "text": "준비됨"
+    },
+    "BrewingHub.Texts.Page.collect": {
+      "en": "Collect",
+      "zh": "取出",
+      "text": "수거"
+    },
+    "BrewingHub.Texts.Page.thisOne": {
+      "en": "(this one)",
+      "zh": "（当前）",
+      "text": "(현재)"
+    },
+    "BrewingHub.Texts.Page.tipMorale": {
+      "en": "Morale {0}, quality {1}",
+      "zh": "心态 {0}，品质 {1}",
+      "text": "사기 {0}, 품질 {1}"
+    },
+    "BrewingHub.Texts.Page.tipAlone": {
+      "en": "On its own: {0}, {1} per bottle",
+      "zh": "单独酿：{0}，每瓶 {1} 个",
+      "text": "단독 사용 시: {0}, 병당 {1}개"
+    },
+    "BrewingHub.Texts.Page.startedWith": {
+      "en": "In the barrel: {0}",
+      "zh": "桶中：{0}",
+      "text": "양조통 안: {0}"
+    },
+    "BrewingHub.Texts.Page.listComma": {
+      "en": ", ",
+      "zh": "、",
+      "text": ", "
+    },
+    "BrewingHub.Texts.Page.clause": {
+      "en": "{0}, {1}",
+      "zh": "{0}，{1}",
+      "text": "{0}, {1}"
+    },
+    "BrewingHub.Texts.Page.twoSentences": {
+      "en": "{0} {1}",
+      "zh": "{0}{1}",
+      "text": "{0} {1}"
+    },
+    "BrewingHub.Texts.PageCounts.bottles.One": {
+      "en": "{0} bottle",
+      "zh": "{0} 瓶",
+      "text": "{0}병"
+    },
+    "BrewingHub.Texts.PageCounts.bottles.Many": {
+      "en": "{0} bottles",
+      "zh": "{0} 瓶",
+      "text": "{0}병",
+      "counts": {
+        "other": "{0}병"
+      }
+    },
+    "BrewingHub.Texts.PageCounts.canMake.One": {
+      "en": "can make {0} bottle",
+      "zh": "能酿 {0} 瓶",
+      "text": "{0}병 가능"
+    },
+    "BrewingHub.Texts.PageCounts.canMake.Many": {
+      "en": "can make {0} bottles",
+      "zh": "能酿 {0} 瓶",
+      "text": "{0}병 가능",
+      "counts": {
+        "other": "{0}병 가능"
+      }
+    },
+    "BrewingHub.Texts.PageCounts.asks.One": {
+      "en": "Asked for in {0} relief request",
+      "zh": "{0} 个救济委托需要它",
+      "text": "구호 요청 {0}개에 필요"
+    },
+    "BrewingHub.Texts.PageCounts.asks.Many": {
+      "en": "Asked for in {0} relief requests",
+      "zh": "{0} 个救济委托需要它",
+      "text": "구호 요청 {0}개에 필요",
+      "counts": {
+        "other": "구호 요청 {0}개에 필요"
+      }
+    },
+    "BrewingHub.about.Name": {
+      "en": "Brewing Hub",
+      "zh": "酿酒中心",
+      "text": "Brewing Hub"
+    },
+    "BrewingHub.about.Description": {
+      "en": "A better brewing barrel screen. As you fill a barrel, it shows the drink, the quality, the bottles and the brewing time, with one-click changes that make a better drink or one more bottle. Brew now shows the best barrel of Poor, Average and Strong you can make from your bag and home storage, and Load fills it for you. The Recipes, Ingredients and Barrels tabs show what each drink is for, the numbers for each food and every barrel in your base. Collect and brew again in one click, or set a barrel to brew again when collected.",
+      "zh": "更好的酿酒桶界面。装桶时直接显示酿出的酒、品质、瓶数和酿造时间，并提供一键调整，酿出更好的酒或多一瓶。「现在能酿」显示用背包和家中储物能酿出的劣质、普通和烈性酒的最佳一桶，点「放入」即可装桶。「酒谱」「食材」「酿酒桶」标签页显示每种酒的用途、每种食材的数值，以及基地里的每个酿酒桶。一键取出并再酿一桶，或设置酿酒桶取出后自动再酿。",
+      "text": "더 편리한 양조통 화면입니다. 양조통을 채우는 동안 나올 술, 품질, 병 수, 양조 시간을 보여 주고, 클릭 한 번으로 더 좋은 술이나 한 병 더 만들도록 바꿀 수 있습니다. '지금 양조'는 가방과 집 보관함의 음식으로 만들 수 있는 '저품질', '보통', '강함' 술의 가장 좋은 한 통을 보여 주고, '세팅'을 누르면 대신 채워 줍니다. '레시피', '재료', '양조통' 탭에서는 각 술의 쓰임새, 음식별 수치, 기지의 모든 양조통을 볼 수 있습니다. 클릭 한 번으로 수거하고 다시 양조하거나, 수거하면 다시 양조하도록 설정할 수 있습니다."
+    },
+    "BrewingHub.config.Diagnostics.LogToFile": {
+      "en": "When true, what Brewing Hub does is also written to BepInEx\\brewing-hub.log, which is kept between game starts. Turn it on when reporting a problem.",
+      "zh": "设为 true 时，Brewing Hub 的操作也会写入 BepInEx\\brewing-hub.log，该文件在重启游戏后保留。报告问题时再打开。",
+      "text": "true면 Brewing Hub가 한 일을 BepInEx\\brewing-hub.log에도 기록하며, 이 파일은 게임을 다시 시작해도 남습니다. 문제를 신고할 때 켜세요."
+    },
+    "BrewingHub.config.General.FillSpoilingFirst": {
+      "en": "When true, the food closest to spoiling goes in first. When false, the freshest food goes in first. Load always picks the barrel with the most bottles from the fewest foods and the least waste, so this only decides between foods that make an equally good barrel. Adding one food at a time, with a one-click button or a row on Ingredients, takes from the stack closest to spoiling, or the freshest.",
+      "zh": "设为 true 时，优先放入快变质的食材。设为 false 时，优先放入最新鲜的食材。「放入」总是选瓶数最多、所用食材最少、浪费最少的一桶，所以这项只在两种食材能酿出一样好的一桶时起作用。一次加入一份（一键按钮或在「食材」里点一行）时，也会从最快变质（或最新鲜）的那一堆取。",
+      "text": "true면 가장 빨리 상할 음식을 먼저 넣습니다. false면 가장 신선한 음식을 먼저 넣습니다. '세팅'은 항상 가장 적은 음식과 가장 적은 낭비로 가장 많은 병이 나오는 통을 고르므로, 이 설정은 똑같이 좋은 통이 나오는 음식 중 무엇을 쓸지만 정합니다. 원클릭 버튼이나 '재료' 탭의 줄로 음식을 하나씩 넣을 때도 가장 빨리 상할 묶음(또는 가장 신선한 묶음)에서 꺼냅니다."
+    },
+    "BrewingHub.config.General.PutBottlesAway": {
+      "en": "When true, collecting a barrel moves every bottle of that drink in your bag to a home storage that already holds it. With no such storage, they stay in your bag.",
+      "zh": "设为 true 时，取出一桶酒时会把背包里所有这种酒移到已经放有这种酒的家中储物里。没有这样的储物时，酒留在背包里。",
+      "text": "true면 양조통을 수거할 때 가방에 있는 그 술을 모두, 이미 같은 술이 든 집 보관함으로 옮깁니다. 그런 보관함이 없으면 가방에 남습니다."
+    },
+    "BrewingHub.config.Interface.UiScale": {
+      "en": "How big Brewing Hub's windows, panels and messages are, in percent, from 75 to 200. Set it to 0 to use the UiScale setting from Exiled's Toolkit instead.",
+      "zh": "Brewing Hub 的窗口、面板和提示的大小（百分比），范围 75 到 200。设为 0 时改用 Exiled's Toolkit 的 UiScale 设置。",
+      "text": "Brewing Hub의 창, 패널, 메시지 크기입니다. 퍼센트이며 75부터 200까지입니다. 0이면 Exiled's Toolkit의 UiScale 설정을 씁니다."
+    }
+  }
+}
