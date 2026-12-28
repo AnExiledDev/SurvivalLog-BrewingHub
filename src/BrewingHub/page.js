@@ -384,6 +384,14 @@
     return node;
   }
 
+  // The game fits the brewing screen to the window only when it sends the page new contents or the window changes size.
+  // The column makes the screen wider after that, so this has the page fit itself again.
+  function fitPage(win) {
+    try {
+      win.dispatchEvent(new win.Event('resize'));
+    } catch (e) {}
+  }
+
   function ensureColumn(doc, win, system) {
     var col = doc.getElementById('bhCol');
 
@@ -401,12 +409,16 @@
       + '<div class="bh-view" id="bhView"></div>';
     col.addEventListener('click', onClick);
     system.appendChild(col);
+    fitPage(win);
     // Drawn at the player's UI size (Exiled's Toolkit), as big as the whole brewing screen still fits. The boxes added
     // inside the game's columns keep the game's size, like the text around them. A zoom moves the game's buttons.
     etk.size(col, {
       mod: UI_SIZE_NAME,
       fit: system,
+      pageFits: true,
       onZoom: function () {
+        fitPage(win);
+
         try {
           win.dispatchEvent(new win.Event('scroll'));
         } catch (e) {}

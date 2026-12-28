@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.13
+
+- Fixed: the brewing screen could run past the edge of the window on a small or narrow screen, so part of it couldn't be clicked. It now shrinks to fit.
+
 ## 0.3.12
 
 - Now in Korean, Japanese, Russian and French too. These are machine translations. They need Exiled's Toolkit 0.47.0 or later.
