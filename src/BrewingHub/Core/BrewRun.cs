@@ -32,14 +32,14 @@ public interface IBrewGame
 /// <summary>The presses: fill a barrel for a drink, add or take out one unit, empty it, collect, collect and brew again.</summary>
 public static class BrewRun
 {
-    public static Pressed Load(IBrewGame game, long furnitureId, int tier, bool isSpoilingFirst, bool isChinese)
+    public static Pressed Load(IBrewGame game, long furnitureId, Goal goal, bool isSpoilingFirst, bool isChinese)
     {
         if (!TryIdle(game, furnitureId, isChinese, out var cellar, out var barrel, out var refusal)) return refusal;
 
-        var drink = DrinkName(cellar, tier, isChinese);
+        var drink = DrinkName(cellar, goal, isChinese);
         var pool = cellar.Stock.Concat(barrel.Contents);
 
-        if (Planner.For(cellar.Rules, pool, tier, isSpoilingFirst, cellar.CanSplit) == null) return new Pressed(false, Texts.NotEnough.Say(isChinese, drink));
+        if (Planner.For(cellar.Rules, pool, goal, isSpoilingFirst, cellar.CanSplit) == null) return new Pressed(false, Texts.NotEnough.Say(isChinese, drink));
 
         if (barrel.Contents.Count > 0)
         {
@@ -49,7 +49,7 @@ public static class BrewRun
             cellar = again;
         }
 
-        var plan = Planner.For(cellar.Rules, cellar.Stock, tier, isSpoilingFirst, cellar.CanSplit);
+        var plan = Planner.For(cellar.Rules, cellar.Stock, goal, isSpoilingFirst, cellar.CanSplit);
 
         if (plan == null) return new Pressed(false, Texts.NotEnough.Say(isChinese, drink));
 
@@ -126,17 +126,16 @@ public static class BrewRun
     }
 
     /// <summary>Collects, fills the barrel again for the same drink, and starts it. Stops at the first step that fails, saying which.</summary>
-    public static Pressed CollectAndBrew(IBrewGame game, long furnitureId, int tier, bool isSpoilingFirst, bool isChinese)
+    public static Pressed CollectAndBrew(IBrewGame game, long furnitureId, Goal goal, bool isSpoilingFirst, bool isChinese)
     {
         var collected = Collect(game, furnitureId, isChinese);
 
-        return collected.IsDone ? LoadAndStart(game, furnitureId, tier, isSpoilingFirst, isChinese, collected.Message) : collected;
+        return collected.IsDone ? LoadAndStart(game, furnitureId, goal, isSpoilingFirst, isChinese, collected.Message) : collected;
     }
 
     /// <summary>
-    /// Collect and brew again: takes the bottles, then fills the barrel for the same strength drink and starts it. A
-    /// barrel that made a brew recipe's drink is collected and says why nothing started. putAway runs after the collect
-    /// and gives the line about bottles put away, or null.
+    /// Collect and brew again: takes the bottles, then fills the barrel for the same drink and starts it. putAway runs after the
+    /// collect and gives the line about bottles put away, or null.
     /// </summary>
     public static Pressed CollectAgain(IBrewGame game, long furnitureId, BrewAgain memory, bool isSpoilingFirst, bool isChinese, Func<Barrel, string?> putAway)
     {
@@ -145,9 +144,7 @@ public static class BrewRun
 
         memory.Saw(cellar.Catalog, barrel);
 
-        var repeat = memory.Of(cellar.Catalog, barrel);
-
-        if (repeat is Repeat.Unknown) return new Pressed(false, Texts.NotDone.Pick(isChinese));
+        if (memory.Of(cellar.Catalog, barrel) is not { } goal) return new Pressed(false, Texts.NotDone.Pick(isChinese));
 
         var collected = Collect(game, furnitureId, isChinese);
 
@@ -156,15 +153,13 @@ public static class BrewRun
         var stored = putAway(barrel);
         var before = stored == null ? collected.Message : collected.Message + " " + stored;
 
-        if (repeat is Repeat.Strength { Tier: var tier }) return LoadAndStart(game, furnitureId, tier, isSpoilingFirst, isChinese, before);
-
-        return new Pressed(true, before + " " + Texts.NoRepeat.Pick(isChinese));
+        return LoadAndStart(game, furnitureId, goal, isSpoilingFirst, isChinese, before);
     }
 
     /// <summary>Fills an idle barrel for the drink and starts it; the message leads with what came before, when anything did.</summary>
-    public static Pressed LoadAndStart(IBrewGame game, long furnitureId, int tier, bool isSpoilingFirst, bool isChinese, string before = "")
+    public static Pressed LoadAndStart(IBrewGame game, long furnitureId, Goal goal, bool isSpoilingFirst, bool isChinese, string before = "")
     {
-        var loaded = Load(game, furnitureId, tier, isSpoilingFirst, isChinese);
+        var loaded = Load(game, furnitureId, goal, isSpoilingFirst, isChinese);
         var lead = before.Length > 0 ? before + " " : "";
 
         if (!loaded.IsDone) return new Pressed(false, lead + loaded.Message);
@@ -172,7 +167,7 @@ public static class BrewRun
 
         game.Changed(furnitureId);
 
-        return new Pressed(true, lead + Texts.Started.Say(isChinese, DrinkNameOf(game, tier, isChinese)));
+        return new Pressed(true, lead + Texts.Started.Say(isChinese, DrinkNameOf(game, goal, isChinese)));
     }
 
     private static bool EmptyAll(IBrewGame game, long roleId, Barrel barrel)
@@ -241,10 +236,10 @@ public static class BrewRun
         return false;
     }
 
-    private static string DrinkName(Cellar cellar, int tier, bool isChinese) => cellar.Catalog.DrinkOf(tier)?.Name ?? Texts.Drink.Pick(isChinese);
+    private static string DrinkName(Cellar cellar, Goal goal, bool isChinese) => cellar.Catalog.NameOf(goal) ?? Texts.Drink.Pick(isChinese);
 
-    private static string DrinkNameOf(IBrewGame game, int tier, bool isChinese) =>
-        game.Read() is BrewRead.Ready { Cellar: var cellar } ? DrinkName(cellar, tier, isChinese) : Texts.Drink.Pick(isChinese);
+    private static string DrinkNameOf(IBrewGame game, Goal goal, bool isChinese) =>
+        game.Read() is BrewRead.Ready { Cellar: var cellar } ? DrinkName(cellar, goal, isChinese) : Texts.Drink.Pick(isChinese);
 
     private static string ItemName(Cellar cellar, int itemId)
     {

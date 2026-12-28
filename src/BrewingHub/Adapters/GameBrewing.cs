@@ -40,6 +40,8 @@ internal sealed class GameBrewing : IBrewGame
     private readonly Dictionary<int, Row> _rows = new();
     private readonly List<long> _barrelIds = new();
     private readonly List<Core.Stack> _storageStock = new();
+    private readonly HashSet<int> _drinkIds = new();
+    private Dictionary<int, int> _bottles = new();
     private readonly Func<bool> _isSliceSpent;
 
     private Task<(IconIndex Icons, string Note)>? _iconScan;
@@ -48,6 +50,7 @@ internal sealed class GameBrewing : IBrewGame
     private IntPtr _barrelsFor;
     private float _barrelsScannedAt;
     private Places? _places;
+    private Catalog? _drinksFrom;
     private Rules? _rules;
     private bool _wasScreenOpen;
     private ulong _heldPrint;
@@ -358,6 +361,8 @@ internal sealed class GameBrewing : IBrewGame
         // Only with the screen closed, until the first catalog is built a moment after a game loads; nothing reads this reason.
         if (catalog == null) return new BrewRead.NotReady(Texts.ReadFailed.Pick(isChinese));
 
+        LearnDrinks(catalog);
+
         var places = PlacesFor(config, agents, roleId, isChinese);
         var isFull = mode == ReadMode.Full;
 
@@ -384,7 +389,7 @@ internal sealed class GameBrewing : IBrewGame
 
         var openMix = open == null ? Mix.None : Preview(open) with { Items = ItemCounts.Of(openBarrel?.Contents ?? Array.Empty<Core.Stack>()) };
 
-        return new BrewRead.Ready(new Cellar(roleId, rules, catalog, stock, barrels, open == null ? null : openId, openMix, StackingUnits.IsPresent));
+        return new BrewRead.Ready(new Cellar(roleId, rules, catalog, stock, barrels, open == null ? null : openId, openMix, StackingUnits.IsPresent, _bottles));
     }
 
     /// <summary>
@@ -442,6 +447,8 @@ internal sealed class GameBrewing : IBrewGame
         _fullReads.Forget();
         _places = null;
         _rules = null;
+        _drinksFrom = null;
+        _bottles = new Dictionary<int, int>();
     }
 
     /// <summary>
@@ -556,6 +563,7 @@ internal sealed class GameBrewing : IBrewGame
 
         places.ForgetSetApart();
         _storageStock.Clear();
+        _bottles = new Dictionary<int, int>();
 
         for (var i = 0; available != null && i < available.Count; i++)
         {
@@ -563,6 +571,8 @@ internal sealed class GameBrewing : IBrewGame
 
             var ownerId = item._ownerId;
             var isBag = ownerId == roleId;
+
+            CountBottles(item);
 
             if (!IsBrewable(item, config)) continue;
             if (!isBag && places.IsSetApartOrBarrel(ownerId)) continue;
@@ -575,6 +585,25 @@ internal sealed class GameBrewing : IBrewGame
         }
 
         return stock;
+    }
+
+    /// <summary>The drinks a barrel can make, whose bottles are counted on each read of every storage.</summary>
+    private void LearnDrinks(Catalog catalog)
+    {
+        if (ReferenceEquals(catalog, _drinksFrom)) return;
+
+        _drinksFrom = catalog;
+        _drinkIds.Clear();
+
+        foreach (var drink in catalog.Drinks) _drinkIds.Add(drink.ItemId);
+        foreach (var drink in catalog.RecipeDrinks ?? Array.Empty<Drink>()) _drinkIds.Add(drink.ItemId);
+    }
+
+    private void CountBottles(ItemData item)
+    {
+        var id = item._ItemConfigId_k__BackingField;
+
+        if (_drinkIds.Contains(id)) _bottles[id] = _bottles.GetValueOrDefault(id) + item._ItemCount_k__BackingField;
     }
 
     /// <summary>The brewable food in the bag as it is now, less what the player locked; the game lists the bag before the storages, so the storages follow it.</summary>

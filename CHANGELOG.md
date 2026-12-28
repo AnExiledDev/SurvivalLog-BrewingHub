@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- New brewing screen, in the same style as Cooking Hub and Crafting Hub. Every drink is a card with how many bottles your food makes. Pick one to see what goes in, where it comes from, how long it takes and what the drink is for.
+- Drinks made from one food, like Craft Beer from corn, now have cards too. Load fills the barrel for them, and brew again repeats them.
+- "Load and start" fills the barrel and starts it with one click.
+- Every barrel in your base shows along the bottom. You can fill and start an empty one from there without walking to it.
+- The screen now shows how many bottles of each drink you have, and when a food spoils if that is within three days.
+- Needs Exiled's Toolkit 0.51.0 or later.
+
 ## 0.3.13
 
 - Fixed: the brewing screen could run past the edge of the window on a small or narrow screen, so part of it couldn't be clicked. It now shrinks to fit.

@@ -67,6 +67,17 @@ public sealed record BrewRecipe(
     }
 }
 
+/// <summary>
+/// A drink to brew: 0 Poor, 1 Average or 2 Strong, or the item id of a brew recipe's drink. Item ids are far above 2, so
+/// one number says which.
+/// </summary>
+public readonly record struct Goal(int Number)
+{
+    public bool IsRecipe => Number > 2;
+
+    public static implicit operator Goal(int number) => new(number);
+}
+
 /// <summary>How many of each item a mix holds; items with none left drop out.</summary>
 public sealed class ItemCounts
 {
@@ -137,7 +148,7 @@ public sealed record Ingredient(int Id, string Name, string? Icon, double Sat, d
 /// </summary>
 public sealed record FoodRow(int Id, string Name, string? IconName, double Sat, double Mood, double? LifeHours);
 
-/// <summary>A drink the barrel makes: its tier (0 Poor, 1 Average, 2 Strong) and its item.</summary>
+/// <summary>A drink the barrel makes: its tier (0 Poor, 1 Average, 2 Strong, -1 for a brew recipe's drink) and its item.</summary>
 public sealed record Drink(int Tier, int ItemId, string Name, string? Icon, string Description, IReadOnlyList<Use> UsedIn, int Asks);
 
 /// <summary>A workbench recipe that takes a drink: what it makes, and the other materials it needs.</summary>
@@ -145,13 +156,25 @@ public sealed record Use(int MakesId, IReadOnlyList<int> WithIds);
 
 /// <summary>
 /// The tables the views draw on, read once per game and language: every brewable food, the drinks, and item names and
-/// icons for anything else the views mention.
+/// icons for anything else the views mention. Drinks are the three by quality; RecipeDrinks are the ones the brew recipes make.
 /// </summary>
-public sealed record Catalog(IReadOnlyDictionary<int, Ingredient> Ingredients, IReadOnlyList<Drink> Drinks, IReadOnlyDictionary<int, (string Name, string? Icon)> Items)
+public sealed record Catalog(
+    IReadOnlyDictionary<int, Ingredient> Ingredients,
+    IReadOnlyList<Drink> Drinks,
+    IReadOnlyDictionary<int, (string Name, string? Icon)> Items,
+    IReadOnlyList<Drink>? RecipeDrinks = null)
 {
     public static readonly Catalog Empty = new(new Dictionary<int, Ingredient>(), Array.Empty<Drink>(), new Dictionary<int, (string, string?)>());
 
     public Drink? DrinkOf(int tier) => tier >= 0 && tier < Drinks.Count ? Drinks[tier] : null;
+
+    /// <summary>The name of a drink to brew, or null when the tables have no such drink.</summary>
+    public string? NameOf(Goal goal)
+    {
+        if (!goal.IsRecipe) return DrinkOf(goal.Number)?.Name;
+
+        return Items.TryGetValue(goal.Number, out var item) ? item.Name : null;
+    }
 
     /// <summary>The tier of a drink item, or null when the barrel does not make it.</summary>
     public int? TierOf(int itemId)
@@ -191,9 +214,19 @@ public sealed record Barrel(long FurnitureId, string Name, BarrelState State, bo
 /// <summary>
 /// Everything one read of the game gives: the player (whose bag takes what comes out of a barrel), the rules, the
 /// tables, the food in reach, every barrel, and the barrel whose screen is open with what the game says it holds.
-/// CanSplit is true when Stacking can move a single unit off a stack.
+/// CanSplit is true when Stacking can move a single unit off a stack. Bottles is how many of each drink the player has,
+/// by item id.
 /// </summary>
-public sealed record Cellar(long RoleId, Rules Rules, Catalog Catalog, IReadOnlyList<Stack> Stock, IReadOnlyList<Barrel> Barrels, long? OpenId, Mix OpenMix, bool CanSplit)
+public sealed record Cellar(
+    long RoleId,
+    Rules Rules,
+    Catalog Catalog,
+    IReadOnlyList<Stack> Stock,
+    IReadOnlyList<Barrel> Barrels,
+    long? OpenId,
+    Mix OpenMix,
+    bool CanSplit,
+    IReadOnlyDictionary<int, int>? Bottles = null)
 {
     public Barrel? Open => OpenId is { } id ? BarrelOf(id) : null;
 

@@ -21,8 +21,11 @@ public abstract record PageCommand
     /// <summary>A text box in the page gained or lost focus, so the game's keys should pause or resume.</summary>
     public sealed record Focus(bool IsTyping) : PageCommand;
 
-    /// <summary>Fill the open barrel for a drink (0 Poor, 1 Average, 2 Strong).</summary>
-    public sealed record Load(int Tier) : PageCommand;
+    /// <summary>Fill the open barrel for a drink.</summary>
+    public sealed record Load(Goal Goal) : PageCommand;
+
+    /// <summary>Fill any barrel for a drink and start it.</summary>
+    public sealed record Brew(long FurnitureId, Goal Goal) : PageCommand;
 
     /// <summary>Put one unit of a food in the open barrel.</summary>
     public sealed record Add(int ItemId) : PageCommand;
@@ -59,7 +62,8 @@ public abstract record PageCommand
             ("ready", 1) => new Ready(),
             ("noscript", 1) => new NoScript(),
             ("focus", 2) when IsSwitch(parts[1]) => new Focus(parts[1] == "1"),
-            ("load", 2) when TryTier(parts[1], out var tier) => new Load(tier),
+            ("load", 2) when TryGoal(parts[1], out var goal) => new Load(goal),
+            ("brew", 3) when TryLongId(parts[1], out var furnitureId) && TryGoal(parts[2], out var goal) => new Brew(furnitureId, goal),
             ("add", 2) when TryId(parts[1], out var itemId) => new Add(itemId),
             ("remove", 2) when TryId(parts[1], out var itemId) => new Remove(itemId),
             ("empty", 1) => new Empty(),
@@ -72,7 +76,15 @@ public abstract record PageCommand
 
     private static bool IsSwitch(string text) => text is "0" or "1";
 
-    private static bool TryTier(string text, out int tier) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out tier) && tier is >= 0 and <= 2;
+    /// <summary>A drink by its number: 0 to 2 by quality, anything above by its item id.</summary>
+    private static bool TryGoal(string text, out Goal goal)
+    {
+        var isNumber = int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number);
+
+        goal = number;
+
+        return isNumber;
+    }
 
     private static bool TryId(string text, out int id) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id) && id > 0;
 

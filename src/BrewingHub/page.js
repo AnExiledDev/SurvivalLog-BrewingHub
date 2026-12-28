@@ -1,29 +1,36 @@
-// Brewing Hub's web half. Runs in Root.html, the document every game page iframe sits in. Adds a fourth column, a
-// quality line, nudges and buttons to the game's brewing barrel screen. Talks to the plugin through Exiled's
-// Toolkit's page API (etk.send("slmod|brewinghub|", "<verb>")) and is driven by window.__slbrewinghub.
+// Brewing Hub's web half. Runs in Root.html, the document every game page iframe sits in. Turns the game's brewing
+// barrel screen into one with every drink, every ingredient and every barrel on it, around the game's bag, barrel and
+// timer. Talks to the plugin through Exiled's Toolkit's page API (etk.send("slmod|brewinghub|", "<verb>")) and is
+// driven by window.__slbrewinghub.
 (function () {
   if (window.__slbrewinghub) return;
 
   var PREFIX = 'slmod|brewinghub|';
-  // The name the plugin's own UI size setting is set under in the Toolkit.
+  // The name this mod's UI size setting has in Exiled's Toolkit.
   var UI_SIZE_NAME = 'BrewingHub';
   // The game's brewing barrel screen, by its iframe's address.
   var BREW_PAGE = /BrewPanel\.html/;
   var STYLE_ID = 'bh-style';
   // Marks everything drawn on the brewing screen, so it can all be taken off again.
   var OURS = 'bh-ours';
+  var SCREEN_ON = 'bh-on';
+  var BAG_BOX = 'bh-bagbox';
+  var VAT_BOX = 'bh-vatbox';
+  var COLUMN_ON = 'bh-column';
   var BUSY_TIMEOUT_MS = 5000;
-  var URGENT_HOURS = 24;
+  // Ingredient rows drawn at first, and added each time the end of the list comes near.
+  var BATCH = 40;
+  var STRONG = 2;
   var TIER_CLASS = ['poor', 'avg', 'strong'];
-  var TABS = [['now', 'tabNow'], ['recipes', 'tabRecipes'], ['ings', 'tabIngs'], ['barrels', 'tabBarrels']];
   // Barrel states as the game numbers them.
   var IDLE = 0;
   var BREWING = 1;
   var DONE = 2;
 
-  var cat = { ings: {}, ingList: [], drinks: [], items: {} };
+  var cat = { ings: {}, ingList: [], drinks: [], recipeDrinks: [], items: {} };
   var st = { show: false };
-  var ui = { tab: 'now', search: '', rawOnly: true, haveOnly: false, sort: 'quality' };
+  // goal is the drink picked at the top: 0 to 2 for the strength drinks, a recipe drink's item id otherwise.
+  var ui = { tab: 'drink', goal: null, search: '', rawOnly: true, haveOnly: false, sort: 'quality', pick: 0, limit: BATCH };
   var isBusy = false;
   var busyTimer = 0;
   // The Toolkit's page API (window.ExiledToolkit). The game can run its script after this one, so this stays null
@@ -31,15 +38,15 @@
   var etk = null;
   // The Toolkit's check of the game's brewing screen, which hands each one shown to patchPage.
   var brewWatch = null;
-  // Bumped whenever what the screen shows may have changed: the plugin's data or words (dataVersion), or a tab,
-  // filter, sort or search (uiVersion). An unchanged pair means the drawing would come out the same, so it is not built.
+  // Bumped whenever what the screen shows may have changed: the plugin's data (dataVersion), or something the player
+  // chose (uiVersion). An unchanged pair means the drawing would come out the same, so it is not done.
   var dataVersion = 0;
   var uiVersion = 0;
   var lastWords = null;
-  // The brewing screen the Toolkit last handed over, with the parts found and drawn in it; null until it hands one.
+  // The brewing screen with everything drawn on it, or null while none shows.
   var page = null;
-  // The document something was drawn into, so closing the barrel clears it and an idle check does nothing at all.
-  var drawnDoc = null;
+  // The best foods for each strength, worked out again only when the foods or the quality lines change.
+  var best = { key: '', lists: [] };
 
   // The plugin hands the words over before its first call, so a missing one only shows its key. A line with a
   // count has a form for one, and the Toolkit's ExiledText picks the form that fits the count in its first slot.
@@ -81,12 +88,6 @@
 
   // ---------- text helpers ----------
 
-  function esc(text) {
-    return String(text == null ? '' : text).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-    });
-  }
-
   function fmt(n) { return (Math.round(n * 100) / 100).toFixed(2); }
 
   function num(n) { return String(Math.round(n * 10) / 10); }
@@ -113,7 +114,8 @@
     return quality < r.high ? 1 : 2;
   }
 
-  function perBottle(sat) { return sat > 0 ? Math.max(1, Math.ceil(rules().per / sat - 1e-9)) : 0; }
+  // How many of a food fill one bottle.
+  function perBottle(sat, per) { return sat > 0 ? Math.max(1, Math.ceil((per || rules().per) / sat - 1e-9)) : 0; }
 
   // Icon paths are relative to Root.html's folder (WebUI), and an image made by a game page would look for them below
   // that page's own folder instead.
@@ -125,20 +127,19 @@
     return href.slice(0, href.lastIndexOf('/') + 1) + path;
   }
 
-  function img(icon) { return icon ? '<img src="' + esc(fromRoot(icon)) + '">' : '<img>'; }
+  function pic(icon) { return icon ? fromRoot(icon) : ''; }
 
   // Anything named by id: a food first, then the other items the drinks name.
   function thing(id) { return cat.ings[id] || cat.items[id] || { name: '#' + id, icon: null }; }
 
-  function drinkOf(tier) {
-    for (var i = 0; i < cat.drinks.length; i++) if (cat.drinks[i].tier === tier) return cat.drinks[i];
+  function isRecipe(goal) { return goal > STRONG; }
 
-    return { tier: tier, name: tierName(tier), icon: null, des: '', asks: 0, used: [] };
-  }
+  function drinkOf(goal) {
+    var list = isRecipe(goal) ? cat.recipeDrinks : cat.drinks;
 
-  // A clickable part: the game only passes a click to the parts a page marks as interactive.
-  function act(name, arg, extra) {
-    return ' class="' + (extra || '') + ' interactive-btn" data-interactive data-act="' + name + '"' + (arg != null ? ' data-arg="' + esc(arg) + '"' : '');
+    for (var i = 0; i < list.length; i++) if ((isRecipe(goal) ? list[i].id : list[i].tier) === goal) return list[i];
+
+    return { id: goal, name: isRecipe(goal) ? thing(goal).name : tierName(goal), icon: thing(goal).icon, des: '', asks: 0, used: [] };
   }
 
   function bandText(tier) {
@@ -159,14 +160,14 @@
 
   // Names, icons and numbers of every brewable food and every drink; sent once per game and language.
   function catalog(data) {
-    cat = { ings: {}, ingList: [], drinks: [], items: {} };
-
-    ((data && data.ings) || []).forEach(function (i) {
+    data = data || {};
+    cat = { ings: {}, ingList: [], drinks: data.drinks || [], recipeDrinks: data.recipeDrinks || [], items: data.items || {} };
+    (data.ings || []).forEach(function (i) {
       cat.ings[i.id] = i;
-      cat.ingList.push(i);
+
+      if (i.sat > 0) cat.ingList.push(i);
     });
-    cat.drinks = (data && data.drinks) || [];
-    cat.items = (data && data.items) || {};
+    best.key = '';
     dataVersion++;
     refreshPages();
   }
@@ -176,334 +177,491 @@
     st = data || { show: false };
     dataVersion++;
     refreshPages();
+
+    // The game can drop its page before the check gets to it.
+    if (page && !st.show) closeScreen();
   }
 
   // ---------- game pages ----------
 
   // The brewing screen is a same-origin iframe, so its document can be reached from here. The Toolkit hands it over at
-  // every check because the game creates and drops that iframe whenever it likes, and redraws its columns on its own.
-  // With no barrel open and nothing drawn, a check does nothing.
+  // every check because the game creates and drops that iframe whenever it likes. While nothing changed, a check only
+  // looks that everything is still in place.
   function patchPage(doc, frame) {
     var words = window.__slbrewinghubWords;
 
-    if (words !== lastWords) {
-      lastWords = words;
-      dataVersion++;
+    if (page && (page.doc !== doc || words !== lastWords || !st.show || !isInPlace(page))) closeScreen();
+
+    lastWords = words;
+
+    if (!st.show || !window.ExiledLook) return;
+    if (!page) page = openScreen(doc, frame.contentWindow);
+    if (!page) return;
+
+    keepBagColumn();
+
+    var key = dataVersion + ':' + uiVersion;
+
+    if (page.key !== key) {
+      page.key = key;
+      askForDraw();
     }
 
-    if (!st.show) {
-      if (drawnDoc) clearPage(drawnDoc);
-
-      drawnDoc = null;
-      page = null;
-
-      return;
-    }
-
-    draw(pageOf(doc, frame));
+    drawBands(page);
+    tintItems(page);
+    extendTooltip(page.doc, page.win);
   }
 
-  // What was found and drawn in the brewing screen handed over last time, while it is the same document; else a fresh
-  // record for this one.
-  function pageOf(doc, frame) {
-    if (page && page.doc === doc) return page;
-
-    page = { frame: frame, doc: doc, win: frame.contentWindow, parts: null, drawnData: -1, drawnUi: -1, bands: [null, null, null], bandData: -1, tint: {} };
-
-    return page;
+  function isInPlace(p) {
+    return p.main.isConnected && p.strip.isConnected && p.mix.isConnected && p.clock.isConnected && p.buttons.isConnected;
   }
 
-  // What the page draws from changed: every brewing screen shown is drawn now rather than at the next check.
+  // What the page draws from changed: the brewing screen is looked at now rather than at the next check.
   function refreshPages() {
     if (brewWatch) brewWatch.refresh();
   }
 
-  // Classes the game's stylesheet already gives this page (BrewPanel.html): its colours, its columns.
+  function choose(change) {
+    change();
+    uiVersion++;
+    refreshPages();
+  }
+
+  // Many changes in one frame draw once.
+  function askForDraw() {
+    if (page.frame) return;
+
+    if (typeof window.requestAnimationFrame !== 'function') {
+      draw();
+
+      return;
+    }
+
+    page.frame = window.requestAnimationFrame(draw);
+  }
+
   var PAGE_CSS = [
-    '.bh-ours .poor,.bh-ours.poor{color:#c98a6a}.bh-ours .avg{color:var(--warm-gold)}.bh-ours .strong{color:#e07a8e}',
-    '.bh-ours .dim{color:var(--text-dark);opacity:.8}.bh-ours .neg{color:#e08a8a}.bh-ours .have{color:#9fc88a}',
-    '.bh-col{width:400px;min-height:0}',
-    '.bh-tabs{display:flex;gap:6px;margin-bottom:8px;flex-shrink:0}',
-    '.bh-tab{flex:1;text-align:center;padding:6px 4px;font-size:12px;border-radius:6px;cursor:pointer;color:var(--text-dark);background:rgba(25,20,18,.85);border:1px solid rgba(255,255,255,.1);white-space:nowrap}',
-    '.bh-tab:hover{color:var(--text-main);border-color:rgba(251,176,52,.4)}',
-    '.bh-tab.on{color:var(--warm-gold);border-color:rgba(251,176,52,.6);background:rgba(251,176,52,.12);font-weight:bold}',
-    '.bh-view{overflow-y:auto;height:0;flex-grow:1;display:flex;flex-direction:column;gap:6px;padding-right:5px}',
-    '.bh-view::-webkit-scrollbar{width:4px}.bh-view::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}',
-    '.bh-sub{font-size:11px;color:var(--text-dark);opacity:.85;padding:1px 2px;line-height:1.45}',
-    '.bh-sub.warn{color:#e0a070;opacity:1}',
-    '.bh-lbl{font-size:11px;color:var(--warm-gold);margin:6px 2px 3px;letter-spacing:.5px}',
-    '.bh-card{background:rgba(12,9,7,.55);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:8px;flex-shrink:0}',
-    '.bh-card.dim{opacity:.55}',
-    '.bh-head{display:flex;align-items:center;gap:8px}',
-    '.bh-head img{width:34px;height:34px;object-fit:contain;background:rgba(0,0,0,.35);border-radius:5px;padding:2px}',
-    '.bh-head>div{flex:1;min-width:0}.bh-head b{font-size:13px}',
-    '.bh-desc{font-size:11px;color:var(--text-main);opacity:.75;margin:5px 0 2px}',
-    '.bh-can{font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,.06);color:var(--text-dark);white-space:nowrap}',
-    '.bh-can.ok{background:rgba(127,174,98,.22);color:#b6dca0}',
-    '.bh-load{font:inherit;font-size:12px;font-weight:bold;padding:5px 12px;border-radius:5px;cursor:pointer;color:#2a1c08;background:var(--warm-gold);border:0}',
-    '.bh-load.go{background:var(--ok-green,#7fae62);color:#10200a}',
-    '.bh-load:disabled{opacity:.35;cursor:default}.bh-card>.bh-load{margin-top:6px}',
-    '.bh-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}',
-    '.bh-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 6px 2px 2px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--text-main);max-width:100%}',
-    '.bh-chip img{width:18px;height:18px;object-fit:contain}',
-    '.bh-chip i{font-style:normal;color:var(--text-dark);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}',
-    '.bh-chip.urgent{background:rgba(224,85,85,.18)}.bh-chip.urgent i{color:#ffb4b4}',
-    '.bh-uses{display:flex;flex-direction:column;gap:3px;font-size:11px}',
-    '.bh-uses span{display:flex;align-items:center;gap:5px}.bh-uses img{width:18px;height:18px;object-fit:contain}',
-    '.bh-uses i{font-style:normal;color:var(--text-dark)}.bh-uses .ask{color:#e8b04b}',
-    '.bh-tools{display:none;gap:6px;align-items:center;flex-shrink:0;margin-bottom:6px}.bh-tools.on{display:flex}',
-    '.bh-search{flex:1;min-width:0;padding:6px 9px;border-radius:5px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:var(--text-main);font:inherit;font-size:12px}',
-    '.bh-fchip{font-size:11px;padding:4px 8px;border-radius:10px;cursor:pointer;color:var(--text-dark);border:1px solid rgba(255,255,255,.14);white-space:nowrap}',
-    '.bh-fchip.on{color:var(--warm-gold);border-color:rgba(251,176,52,.55);background:rgba(251,176,52,.1)}',
-    '.bh-trow{display:grid;grid-template-columns:22px 1fr 34px 36px 36px 28px 32px 52px;gap:4px;align-items:center;font-size:11px;padding:3px 4px;border-radius:4px;flex-shrink:0;cursor:pointer}',
-    '.bh-trow:not(.bh-th):hover{background:rgba(251,176,52,.1)}',
-    '.bh-trow img{width:20px;height:20px;object-fit:contain}',
-    '.bh-trow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-main)}',
-    '.bh-trow>span:not(.nm){text-align:right}',
-    '.bh-th{cursor:default;color:var(--warm-gold);font-size:10px;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}',
-    '.bh-th [data-act]{cursor:pointer;text-decoration:underline dotted}.bh-th .on{text-decoration:underline}',
-    '.bh-prog{height:7px;border-radius:4px;background:rgba(0,0,0,.5);overflow:hidden;margin:7px 0 3px}',
-    '.bh-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--amber,#c8873a),var(--warm-gold))}',
-    '.bh-switch{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-main);cursor:pointer;margin-top:7px;padding:3px;border-radius:4px}',
-    '.bh-switch .k{width:26px;height:14px;border-radius:7px;background:rgba(255,255,255,.15);position:relative;flex-shrink:0}',
-    '.bh-switch .k::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#bbb;transition:.2s}',
-    '.bh-switch:hover .k{background:rgba(251,176,52,.3)}',
-    '.bh-switch.on .k{background:rgba(251,176,52,.6)}.bh-switch.on .k::after{left:14px;background:#fff}',
-    '#bhQuality{margin-top:8px;padding:6px 8px;border-radius:5px;background:rgba(12,9,7,.55);font-size:12px;box-sizing:border-box;height:78px;flex-shrink:0;overflow-y:auto}',
-    '.bh-qrow{display:flex;gap:8px;align-items:baseline}.bh-qrow>span:first-child{width:48px;color:var(--text-dark)}',
-    '.bh-qrow .dim{margin-left:auto;font-size:11px}',
-    '.bh-waste{font-size:11px;color:#e0a070;margin-top:3px}',
+    // ----- The screen: the game's bag, barrel and timer stay the page's own nodes and only get a place in the grid -----
+    '.brew-system.bh-on{--bhz:1;display:grid;flex:none;grid-template-columns:auto calc(640px*var(--bhz)) auto auto;grid-template-rows:minmax(0,1fr) auto;gap:0;padding:0;width:max-content;height:max(814px,calc(814px*var(--bhz)));overflow:hidden;background:#17130f;border:1px solid #ffffff1c;border-radius:14px;box-shadow:none;color:#f4efe6;text-shadow:none}',
+    '.bh-on>.col{min-height:0;border:0;border-left:1px solid #ffffff1c;border-radius:0;background:#211b16;box-shadow:none}',
+    '.bh-on>.bh-bagbox{grid-column:1;grid-row:1/3;overflow-y:auto;border:0;background:#1b2024}',
+    // The drinks at the top say what the game's recipe list does.
+    '.bh-on #guideBtn,.bh-on #guidePop{display:none!important}',
+    '.bh-on.bh-column>.bh-bagbox{display:none}',
+    '.bh-on>.bh-bagcol{grid-column:1;grid-row:1/3;width:410px;box-sizing:border-box;padding:12px 10px;overflow:hidden;contain:content;background:#1b2024}',
+    '.bh-on>.bh-vatbox{grid-column:3;grid-row:1}.bh-on>.ferm-col{grid-column:4;grid-row:1;border-left:0;padding-left:4px}',
+    '.bh-on .col-t{color:#f4efe6;letter-spacing:0;text-shadow:none}.bh-on .col-t::before{background:#ffc933;box-shadow:none}',
+    '.bh-on .grid-container,.bh-on .slot,.bh-on .item,.bh-on .bottle-stage,.bh-on .ferm-col.is-done .bottle-stage,.bh-on .timebar,.bh-on .qbar-track{box-shadow:none}',
+    '.bh-on .item img,.bh-on .bottle-img img,.bh-on .bcell.full{filter:none}',
+    '.bh-on .bottle-stage{background:#17130f}.bh-on .bottle-img::after{display:none}',
+    '.bh-on .bh-vatbox .vat-body{flex:1;min-height:0}.bh-on .vat-wrap,.bh-on .sat-zone{flex:none}',
+    '.bh-on .brew-btn{height:40px;padding:0 8px;border-radius:9px;letter-spacing:0;box-shadow:none}',
+    '.bh-on .brew-btn.go:not(:disabled):not(.off){background:#ffc933;color:#17110a}.bh-on .brew-btn.harvest:not(:disabled):not(.off){background:#74d162;color:#17110a}.bh-on .brew-btn:disabled,.bh-on .brew-btn.off{background:#40372d;color:#8b8178}',
+    // ----- Ours -----
+    '.bh-ours{text-shadow:none}.bh-ours small,.bh-ours em{font-style:normal}',
+    '.bh-ours .poor{color:#e0a17f}.bh-ours .avg{color:#ffc933}.bh-ours .strong{color:#f08ba0}.bh-ours .zero{color:#8b8178}',
+    '.bh-main{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:12px 4px 0 12px;overflow:hidden;contain:content;border-left:1px solid #ffffff1c;background:#17130f}',
+    '.bh-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none;padding-right:8px}',
+    '.bh-card{display:flex;align-items:center;gap:8px;height:64px;min-width:0;padding:0 6px;border:2px solid #3a3128;border-radius:10px;background:#2c251e;color:#f4efe6;font:inherit;text-align:left;cursor:pointer}',
+    '.bh-card:hover{background:#352d25}.bh-card.can{border-color:#4d7f41}.bh-card.on{border-color:#fff}',
+    '.bh-card>img{width:46px;height:46px;flex:none;object-fit:contain}.bh-card:not(.can)>img{opacity:.5}',
+    '.bh-ctext{flex:1;min-width:0}.bh-ctext b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;line-height:16px}',
+    '.bh-ctext small{display:flex;flex-wrap:wrap;gap:0 8px;height:16px;margin-top:2px;overflow:hidden;color:#a9a196;font-size:12px;line-height:16px;white-space:nowrap}.bh-card.can .bh-ctext small span:first-child{color:#74d162;font-weight:700}',
+    '.bh-main .ex-tabs{margin-right:8px}',
+    '.bh-main .ex-scroll{padding-bottom:10px}',
+    '.bh-drink{display:flex;flex-direction:column;gap:10px}.bh-drink>*{flex:none}',
+    '.bh-dtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.bh-pills{display:flex;flex-wrap:wrap;gap:5px}.bh-pills .ex-pill{background:#40372d;color:#f4efe6}.bh-pills .ex-pill.warn{background:#ffb02e;color:#17110a}.bh-pills .ex-pill:empty{display:none}',
+    '.bh-acts{display:flex;align-items:center;gap:8px}.bh-acts .ex-soft{flex:1;min-width:0}',
+    '.bh-foods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.bh-foods .ex-row{contain:content}.bh-foods .ex-row>b{flex:none;font-size:14px}',
+    '.bh-foods .ex-two b,.bh-foods .ex-two small{white-space:normal}.bh-foods .ex-two b{font-weight:700}.bh-foods .soon{color:#ffb02e}',
+    '.bh-sec{display:flex;flex-direction:column;gap:5px}',
+    '.bh-notes{display:flex;flex-direction:column;gap:4px}',
+    '.bh-ask{color:#ffc933}',
+    // ----- Ingredients -----
+    '.bh-ings{display:flex;flex-direction:column;flex:1;gap:6px;min-height:0}',
+    '.bh-tools{display:flex;flex:none;align-items:center;gap:6px;margin-right:8px}.bh-tools .ex-find{flex:1;margin:0}',
+    '.bh-line{display:grid;grid-template-columns:32px minmax(0,1fr) 56px 56px 56px 64px 52px 92px;align-items:center;gap:6px}',
+    '.bh-line>*{text-align:right}.bh-line>:nth-child(2){text-align:left}',
+    '.bh-thead{flex:none;min-height:28px;margin-right:14px;padding:0 8px;border-bottom:1px solid #ffffff1c;color:#a9a196;font-size:12px;line-height:14px}',
+    '.bh-thead button{padding:4px 0;border:0;background:transparent;color:#d9cfc0;font:inherit;text-decoration:underline;cursor:pointer}.bh-thead button.on{color:#ffc933;font-weight:700}',
+    '.bh-ing .ex-two b{font-size:12.5px;line-height:14px;white-space:normal}.bh-ing{height:44px;margin-bottom:4px;padding:0 8px;border-radius:8px;background:#211b16;contain:strict;cursor:pointer;font-variant-numeric:tabular-nums}.bh-ing:hover{background:#352d25}',
+    '.bh-ing img{width:32px;height:32px;object-fit:contain}',
+    '.bh-ing .ex-two small{color:#ffb02e;font-size:11px;line-height:13px}.bh-ing .ex-two small:empty{display:none}',
+    // ----- In the columns the game draws -----
+    '.bh-mix{display:flex;flex-direction:column;flex:1;gap:6px;min-height:0;width:0;min-width:100%;margin-top:10px;overflow-y:auto}',
+    '.bh-mix::-webkit-scrollbar,.bh-clock::-webkit-scrollbar,.bh-bagbox::-webkit-scrollbar{width:6px}.bh-mix::-webkit-scrollbar-thumb,.bh-bagbox::-webkit-scrollbar-thumb,.bh-clock::-webkit-scrollbar-thumb,.bh-vats::-webkit-scrollbar-thumb{background:#5a4d3e;border-radius:3px}',
+    '.bh-mix>*{flex:none}.bh-stats{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:#17130f}',
+    '.bh-stats .big{font-size:20px;line-height:24px}',
+    '.bh-warnline{padding:6px 10px;border-radius:8px;background:#3a2c16;color:#ffc56b;font-size:12px}',
+    '.bh-nudges{display:flex;flex-direction:column;gap:4px}.bh-nudges .ex-row{background:#17130f}.bh-nudges .ex-row:hover{background:#352d25}.bh-nudges .ex-two>*{white-space:normal}',
+    '.bh-clock{max-height:120px;margin-bottom:8px;overflow-y:auto}.bh-clock b{display:block;font-size:14px;color:#ffc933}',
+    '.bh-buttons{display:flex;flex-direction:column;gap:8px;margin-top:8px}.bh-buttons .ex-go{white-space:normal;line-height:16px}',
+    '.bh-again{display:flex;align-items:center;gap:8px;font-size:12px}.bh-again span{flex:1}',
     '.qlabels .bh-band{display:block;font-style:normal;font-size:9px;opacity:.8}',
-    '#bhFerment{padding:6px;border-radius:5px;margin-bottom:8px;box-sizing:border-box;height:240px;overflow-y:auto}',
-    '.bh-clock{font-size:12px;color:var(--text-main)}.bh-clock b{color:var(--warm-gold)}',
-    '.bh-nudges{display:flex;flex-direction:column;gap:4px;margin-top:6px}',
-    '.bh-nudge{display:flex;align-items:center;gap:5px;font-size:11px;padding:4px 5px;border-radius:5px;cursor:pointer;background:rgba(251,176,52,.08);border:1px solid rgba(251,176,52,.3);color:var(--text-main)}',
-    '.bh-nudge:hover{background:rgba(251,176,52,.2)}',
-    '.bh-nudge img{width:18px;height:18px;object-fit:contain;flex-shrink:0}',
-    '.bh-nudge span:nth-child(2){flex:1}.bh-nudge .from{font-size:10px;color:var(--text-dark);white-space:nowrap}',
-    '#bhButtons{display:flex;flex-direction:column;gap:4px;margin-top:8px;box-sizing:border-box;height:72px}',
-    '.bh-btn2{font:inherit;font-size:12px;font-weight:bold;padding:7px;border-radius:6px;cursor:pointer;color:#10200a;background:#7fae62;border:0}',
-    '.bh-btn2.ghost{background:transparent;color:var(--text-dark);border:1px solid rgba(255,255,255,.15);font-weight:normal}',
-    '.item.bh-poor::before{background:#c98a6a!important}.item.bh-avg::before{background:var(--warm-gold)!important}.item.bh-strong::before{background:#e07a8e!important}',
+    // ----- Every barrel, along the bottom -----
+    '.bh-strip{grid-column:2/5;grid-row:2;display:flex;align-items:stretch;gap:12px;width:0;min-width:100%;box-sizing:border-box;height:88px;padding:10px 12px;overflow:hidden;contain:content;border-top:1px solid #ffffff1c;border-left:1px solid #ffffff1c;background:#14100d;zoom:var(--bhz)}',
+    '.bh-count{display:flex;flex:none;flex-direction:column;justify-content:center;gap:2px;max-width:110px}.bh-count small{color:#74d162}.bh-count small:empty{display:none}',
+    '.bh-vats{display:flex;flex:1;gap:8px;min-width:0;overflow-x:auto;overflow-y:hidden}.bh-vats::-webkit-scrollbar{height:5px}',
+    '.bh-vat{display:flex;flex:none;align-items:center;gap:8px;width:384px;height:60px;padding:0 10px 0 6px;border:2px solid transparent;border-radius:10px;background:#2c251e;contain:strict}.bh-vat.open{border-color:#ffc933}.bh-vat.done{border-color:#4d7f41}',
+    '.bh-vatpic{position:relative;flex:none;width:46px;height:46px}.bh-vatpic img{width:46px;height:46px;object-fit:contain}.bh-vatpic em{position:absolute;right:-2px;bottom:-3px;padding:0 4px;border-radius:5px;background:#17130f;color:#fff;font-size:12px;font-weight:700;line-height:16px}.bh-vatpic em:empty{display:none}',
+    '.bh-vat .ex-bar{margin-top:4px}.bh-vat .ex-go{display:flex;align-items:center;gap:5px;height:34px;padding:0 10px;font-size:13px}.bh-vat .ex-go img{width:24px;height:24px;object-fit:contain}',
+    '.bh-keep{display:flex;flex:none;flex-direction:column;align-items:center;gap:2px;width:64px;color:#a9a196;font-size:10px;line-height:11px;text-align:center}',
+    // ----- The dot on each item, and the item tip -----
+    '.item.bh-poor::before{background:#c98a6a!important}.item.bh-avg::before{background:#ffc933!important}.item.bh-strong::before{background:#e07a8e!important}',
     '#itemTooltip{white-space:pre-line}'
   ].join('\n');
 
-  // Builds the drawing only when the data, the words or the player's tab, filter, sort or search changed, or the game
-  // redrew a column; otherwise a check only looks that the drawing is still in place.
-  function draw(p) {
-    var parts = partsOf(p);
+  // ---------- building the screen ----------
 
-    if (!parts) return;
+  function look() { return window.ExiledLook; }
 
-    drawnDoc = p.doc;
+  function el(doc, tag, className, content) { return look().el(doc, tag, className, content); }
 
-    if (p.drawnData !== dataVersion || p.drawnUi !== uiVersion) {
-      setHtml(parts.quality, qualityHtml());
-      setHtml(parts.ferment, fermentHtml());
-      setHtml(parts.buttons, buttonsHtml());
-      drawColumn(p.doc, parts.col);
-      p.drawnData = dataVersion;
-      p.drawnUi = uiVersion;
-    }
+  function put(parent) {
+    for (var i = 1; i < arguments.length; i++) parent.appendChild(arguments[i]);
 
-    drawBands(p);
-    tintItems(p);
-    extendTooltip(p.doc, p.win);
+    return parent;
   }
 
-  // The game's columns and the parts drawn into them, searched for again only when the game redrew or dropped one,
-  // which also has the drawing built again.
-  function partsOf(p) {
-    var parts = p.parts;
+  // The game only passes a click to a button, or to a part marked as interactive.
+  function act(node, name, arg) {
+    look().attr(node, 'data-act', name);
+    look().attr(node, 'data-arg', arg == null ? null : arg);
 
-    if (parts && parts.system.isConnected && parts.col.parentNode === parts.system && parts.vat.isConnected && parts.quality.parentNode === parts.vat
-      && parts.tsec.isConnected && parts.ferment.parentNode === parts.tsec && parts.buttons.parentNode === parts.tsec) return parts;
-
-    var doc = p.doc;
-    var system = doc.querySelector('.brew-system');
-    var vat = doc.querySelector('.vat-body');
-    var tsec = doc.querySelector('.ferm-col .tsec');
-
-    p.parts = null;
-    p.drawnData = -1;
-
-    if (!system || !vat || !tsec) return null;
-
-    etk.addStyle(doc, STYLE_ID, PAGE_CSS);
-
-    p.parts = {
-      system: system,
-      vat: vat,
-      tsec: tsec,
-      col: ensureColumn(doc, p.win, system),
-      quality: ensureNode(doc, vat, 'bhQuality', null),
-      ferment: ensureNode(doc, tsec, 'bhFerment', tsec.firstChild),
-      buttons: ensureNode(doc, tsec, 'bhButtons', null)
-    };
-
-    return p.parts;
-  }
-
-  function clearPage(doc) {
-    if (!doc.querySelector('.' + OURS)) return;
-
-    doc.querySelectorAll('.' + OURS).forEach(function (node) { node.remove(); });
-    doc.querySelectorAll('.bh-poor,.bh-avg,.bh-strong').forEach(function (node) { node.classList.remove('bh-poor', 'bh-avg', 'bh-strong'); });
-  }
-
-  // Only a changed drawing touches the page: the game watches the page for changes to learn where its buttons are,
-  // and a redraw every check would also drop the hover under the mouse.
-  function setHtml(node, html) {
-    if (node.__bhHtml === html) return;
-
-    node.__bhHtml = html;
-    node.innerHTML = html;
-  }
-
-  function ensureNode(doc, parent, id, before) {
-    var node = doc.getElementById(id);
-
-    if (node && node.parentNode === parent) return node;
-    if (node) node.remove();
-
-    node = doc.createElement('div');
-    node.id = id;
-    node.className = OURS;
-    node.addEventListener('click', onClick);
-    node.addEventListener('scroll', function () {
-      try {
-        var win = doc.defaultView;
-
-        win.dispatchEvent(new win.Event('scroll'));
-      } catch (e) {}
-    });
-
-    if (before) parent.insertBefore(node, before);
-    else parent.appendChild(node);
+    if (node.tagName !== 'BUTTON') look().attr(node, 'data-interactive', name == null ? null : '');
 
     return node;
   }
 
-  // The game fits the brewing screen to the window only when it sends the page new contents or the window changes size.
-  // The column makes the screen wider after that, so this has the page fit itself again.
-  function fitPage(win) {
-    try {
-      win.dispatchEvent(new win.Event('resize'));
-    } catch (e) {}
+  function button(doc, className, name, arg, content) {
+    return act(el(doc, 'button', className, content), name, arg);
   }
 
-  function ensureColumn(doc, win, system) {
-    var col = doc.getElementById('bhCol');
+  // The child of the screen that holds node: the game's columns have no ids of their own.
+  function childHolding(screen, node) {
+    var children = screen.children;
 
-    if (col && col.parentNode === system) return col;
-    if (col) col.remove();
+    for (var i = 0; node && i < children.length; i++) if (children[i].contains(node)) return children[i];
 
-    col = doc.createElement('div');
-    col.id = 'bhCol';
-    col.className = 'col bh-col ' + OURS;
-    col.innerHTML = '<div class="col-t"><span>' + esc(say('title')) + '</span></div>'
-      + '<div class="bh-tabs">' + TABS.map(function (t) { return '<div' + act('tab', t[0], 'bh-tab') + '>' + esc(say(t[1])) + '</div>'; }).join('') + '</div>'
-      + '<div class="bh-tools"><input class="bh-search" id="bhSearch" data-interactive>'
-      + '<span' + act('filter', 'rawOnly', 'bh-fchip') + '>' + esc(say('rawOnly')) + '</span>'
-      + '<span' + act('filter', 'haveOnly', 'bh-fchip') + '>' + esc(say('haveOnly')) + '</span></div>'
-      + '<div class="bh-view" id="bhView"></div>';
-    col.addEventListener('click', onClick);
-    system.appendChild(col);
-    fitPage(win);
-    // Drawn at the player's UI size (Exiled's Toolkit), as big as the whole brewing screen still fits. The boxes added
-    // inside the game's columns keep the game's size, like the text around them. A zoom moves the game's buttons.
-    etk.size(col, {
+    return null;
+  }
+
+  function openScreen(doc, win) {
+    var system = doc.querySelector('.brew-system');
+    var vat = doc.querySelector('.vat-body');
+    var tsec = doc.querySelector('.ferm-col .tsec');
+
+    if (!system || !vat || !tsec) return null;
+
+    look().dress(doc);
+    etk.addStyle(doc, STYLE_ID, PAGE_CSS);
+
+    var p = {
+      doc: doc, win: win, system: system, key: '', frame: 0, zoom: '1', fitKey: '', column: null, isTyping: false, nodes: {}, off: [],
+      bagBox: childHolding(system, doc.getElementById('bagGrid')), vatBox: childHolding(system, vat),
+      main: el(doc, 'div', 'bh-main ex-ui ' + OURS), strip: el(doc, 'div', 'bh-strip ex-ui ' + OURS),
+      mix: el(doc, 'div', 'bh-mix ex-ui ' + OURS), clock: el(doc, 'div', 'bh-clock ex-ui ' + OURS), buttons: el(doc, 'div', 'bh-buttons ex-ui ' + OURS),
+      bands: [null, null, null], bandData: -1, tint: {}, grow: null
+    };
+
+    buildMain(p);
+    buildDrink(p);
+    buildIngredients(p);
+    buildMix(p);
+    buildClock(p);
+    buildStrip(p);
+    put(system, p.main, p.strip);
+    put(vat, p.mix);
+    tsec.insertBefore(p.clock, tsec.firstChild);
+    put(tsec, p.buttons);
+    system.classList.add(SCREEN_ON);
+
+    if (p.bagBox) p.bagBox.classList.add(BAG_BOX);
+    if (p.vatBox) p.vatBox.classList.add(VAT_BOX);
+
+    [p.main, p.strip, p.mix, p.clock, p.buttons].forEach(function (part) { part.addEventListener('click', onClick); });
+    [p.nodes.drink, p.nodes.list, p.mix, p.clock, p.nodes.vats].forEach(function (part) {
+      part.addEventListener('scroll', function () { tell(win, 'scroll'); });
+    });
+
+    ui.goal = null;
+    ui.tab = 'drink';
+    ui.pick = 0;
+    ui.limit = BATCH;
+
+    // Drawn at the player's UI size (Exiled's Toolkit), as big as the whole brewing screen still fits. The parts inside
+    // the columns the game draws keep the size the text around them has.
+    etk.size(p.main, {
       mod: UI_SIZE_NAME,
       fit: system,
       pageFits: true,
-      onZoom: function () {
-        fitPage(win);
+      onZoom: function (zoom) {
+        var value = String(zoom || 1);
 
-        try {
-          win.dispatchEvent(new win.Event('scroll'));
-        } catch (e) {}
+        if (p.zoom === value) return;
+
+        p.zoom = value;
+        system.style.setProperty('--bhz', value);
+
+        if (page === p) askForDraw();
       }
     });
+    window.addEventListener('slbagcolumn', onBagColumnChange);
 
-    var search = col.querySelector('#bhSearch');
+    return p;
+  }
 
-    search.placeholder = say('search');
-    search.value = ui.search;
-    search.addEventListener('focusin', function () { send('focus|1'); });
-    search.addEventListener('focusout', function () { send('focus|0'); });
-    search.addEventListener('input', function () {
-      ui.search = search.value;
-      uiVersion++;
-      refreshPages();
+  function buildMain(p) {
+    var doc = p.doc;
+    var n = p.nodes;
+
+    n.cards = el(doc, 'div', 'bh-cards');
+    n.tabs = el(doc, 'div', 'ex-tabs');
+    n.tabDrink = button(doc, 'ex-tab', 'tab', 'drink');
+    n.tabIngs = button(doc, 'ex-tab', 'tab', 'ings', say('tabIngs'));
+    put(p.main, n.cards, put(n.tabs, n.tabDrink, n.tabIngs));
+  }
+
+  function section(p, name, title) {
+    var box = p.nodes[name] = el(p.doc, 'div', 'bh-sec');
+    var head = p.nodes[name + 'Head'] = el(p.doc, 'div', 'ex-h', title);
+    var list = p.nodes[name + 'List'] = el(p.doc, 'div', 'bh-foods');
+
+    return put(box, head, list);
+  }
+
+  function buildDrink(p) {
+    var doc = p.doc;
+    var n = p.nodes;
+    var plate = el(doc, 'div', 'ex-plate');
+
+    n.drink = el(doc, 'div', 'ex-scroll bh-drink');
+    n.pic = el(doc, 'img');
+    n.name = el(doc, 'div', 'ex-name');
+    n.des = el(doc, 'div', 'ex-soft');
+    n.pills = ['bottles', 'quality', 'hours', 'wasted', 'owned'].map(function () { return el(doc, 'span', 'ex-pill'); });
+    n.start = button(doc, 'ex-go', 'start', null, say('loadStart'));
+    n.load = button(doc, 'ex-go alt', 'load', null, say('load'));
+    n.why = el(doc, 'span', 'ex-soft');
+    n.none = el(doc, 'div', 'ex-soft', say('noPlan'));
+    n.notes = el(doc, 'div', 'bh-notes ex-soft');
+    n.noteList = ['order', 'load', 'rule', 'speed', 'per', 'lines'].map(function () { return n.notes.appendChild(el(doc, 'div')); });
+    n.asks = el(doc, 'div', 'bh-ask');
+
+    var pills = el(doc, 'div', 'bh-pills');
+
+    n.pills.forEach(function (pill) { pills.appendChild(pill); });
+    put(n.drink,
+      put(el(doc, 'div', 'ex-dtop'), put(plate, n.pic), put(el(doc, 'div', 'bh-dtext'), n.name, n.des, pills)),
+      put(el(doc, 'div', 'bh-acts'), n.start, n.load, n.why),
+      put(section(p, 'takes', say('goesIn')), n.none),
+      section(p, 'foods', ''),
+      put(section(p, 'uses', say('usedIn')), n.asks),
+      n.notes);
+    p.main.appendChild(n.drink);
+  }
+
+  function buildIngredients(p) {
+    var doc = p.doc;
+    var n = p.nodes;
+    var head = el(doc, 'div', 'bh-line bh-thead');
+
+    n.ings = el(doc, 'div', 'bh-ings');
+    n.search = el(doc, 'input');
+    n.search.placeholder = say('search');
+    n.search.value = ui.search;
+    n.search.addEventListener('input', function () { choose(function () { ui.search = n.search.value; ui.limit = BATCH; }); });
+    // The Toolkit pauses the game's keys for a box in Root.html; this one sits in the game's page, so the plugin is told.
+    n.search.addEventListener('focusin', function () { p.isTyping = true; send('focus|1'); });
+    n.search.addEventListener('focusout', function () { p.isTyping = false; send('focus|0'); });
+    n.raw = button(doc, 'ex-chip', 'filter', 'rawOnly', say('rawOnly'));
+    n.mine = button(doc, 'ex-chip', 'filter', 'haveOnly', say('haveOnly'));
+    n.pick = button(doc, 'ex-chip on', 'unpick', null);
+    n.sorts = {};
+    put(head, el(doc, 'span'), el(doc, 'span', '', say('colIng')));
+    [['sat', 'satiety'], [null, 'morale'], ['quality', 'quality'], [null, 'colPer'], ['have', 'colHave']].forEach(function (column) {
+      var node = column[0] ? button(doc, '', 'sort', column[0], say(column[1])) : el(doc, 'span', '', say(column[1]));
+
+      if (column[0]) n.sorts[column[0]] = node;
+
+      head.appendChild(node);
     });
+    n.reachHead = head.appendChild(el(doc, 'span'));
+    n.list = el(doc, 'div', 'ex-scroll');
+    n.note = el(doc, 'div', 'ex-soft');
+    p.grow = look().grow(n.list, function () {
+      if (page !== p || !p.hasMore) return;
 
-    // The game learns where its buttons are on a page change or a window scroll; a scroll inside the list is neither.
-    col.querySelector('#bhView').addEventListener('scroll', function () {
+      choose(function () { ui.limit += BATCH; });
+    });
+    put(n.ings, put(el(doc, 'div', 'bh-tools'), put(el(doc, 'div', 'ex-find'), n.search), n.pick, n.raw, n.mine), n.note, head, n.list);
+    p.main.appendChild(n.ings);
+  }
+
+  function buildMix(p) {
+    var doc = p.doc;
+    var n = p.nodes;
+    var line = function (label, value) { return put(el(doc, 'div', 'ex-line'), el(doc, 'span', '', label), value); };
+
+    n.quality = el(doc, 'b', 'big');
+    n.next = el(doc, 'div', 'ex-soft');
+    n.morale = el(doc, 'b');
+    n.over = el(doc, 'div', 'ex-soft');
+    n.moraleLine = line(say('morale'), n.morale);
+    n.fillsNow = el(doc, 'div');
+    n.fillsMore = el(doc, 'div');
+    n.fills = put(el(doc, 'div', 'bh-warnline'), n.fillsNow, n.fillsMore);
+    n.nudgeHead = el(doc, 'div', 'ex-h', say('better'));
+    n.nudges = el(doc, 'div', 'bh-nudges');
+    put(p.mix, put(el(doc, 'div', 'bh-stats'), line(say('quality'), n.quality), n.next, n.moraleLine, n.over), n.fills, n.nudgeHead, n.nudges);
+  }
+
+  function buildClock(p) {
+    var doc = p.doc;
+    var n = p.nodes;
+
+    n.readyIn = el(doc, 'b');
+    n.inside = el(doc, 'div', 'ex-soft');
+    n.againNow = button(doc, 'ex-go', 'again', null, say('again'));
+    n.keep = el(doc, 'div', 'bh-again');
+    n.keepSwitch = button(doc, 'ex-sw', 'rebrew', null);
+    n.empty = button(doc, 'ex-go alt', 'empty', null, say('empty'));
+    put(p.clock, n.readyIn, n.inside);
+    put(p.buttons, n.againNow, put(n.keep, el(doc, 'span', '', say('againWhen')), n.keepSwitch), n.empty);
+  }
+
+  function buildStrip(p) {
+    var doc = p.doc;
+    var n = p.nodes;
+
+    n.ready = el(doc, 'small');
+    n.vats = el(doc, 'div', 'bh-vats');
+    // The wheel moves the row sideways, since it has nowhere else to go.
+    n.vats.addEventListener('wheel', function (e) { if (e.deltaY) n.vats.scrollLeft += e.deltaY; }, { passive: true });
+    put(p.strip, put(el(doc, 'div', 'bh-count'), el(doc, 'b', '', say('tabBarrels')), n.ready), n.vats);
+  }
+
+  // The game fits its page to the window on a resize, and learns where the buttons are on a scroll of the window, so
+  // it is told of both when something of ours moved.
+  function tell(win, type) {
+    try {
+      win.dispatchEvent(new win.Event(type));
+    } catch (e) {}
+  }
+
+  function closeScreen() {
+    var p = page;
+
+    page = null;
+
+    if (p.frame && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(p.frame);
+    if (p.grow) p.grow.stop();
+    if (p.isTyping) send('focus|0');
+
+    dropBagColumn(p);
+    window.removeEventListener('slbagcolumn', onBagColumnChange);
+    p.doc.querySelectorAll('.' + OURS).forEach(function (node) { node.remove(); });
+    p.doc.querySelectorAll('.bh-poor,.bh-avg,.bh-strong').forEach(function (node) { node.classList.remove('bh-poor', 'bh-avg', 'bh-strong'); });
+    p.system.classList.remove(SCREEN_ON);
+    p.system.style.removeProperty('--bhz');
+
+    if (p.bagBox) p.bagBox.classList.remove(BAG_BOX);
+    if (p.vatBox) p.vatBox.classList.remove(VAT_BOX);
+
+    tell(p.win, 'resize');
+  }
+
+  // ---------- Storage Hub's bag column ----------
+
+  // Storage Hub sets window.__slbagcolumn while its bag column is on. It may load before or after this script, and
+  // come and go, so this runs at every page check and on its event. Without it the game's bag stays.
+  function keepBagColumn() {
+    var api = window.__slbagcolumn;
+    var usable = api && api.v === 1 && typeof api.mount === 'function' ? api : null;
+    var column = page.column;
+
+    if (column && column.api === usable && (!column.handle || column.host.isConnected)) return;
+    if (column) dropBagColumn(page);
+    if (usable) mountBagColumn(page, usable);
+  }
+
+  function onBagColumnChange() {
+    if (page) keepBagColumn();
+  }
+
+  function mountBagColumn(p, api) {
+    var host = el(p.doc, 'div', 'bh-bagcol ' + OURS);
+    var handle = null;
+
+    p.system.insertBefore(host, p.system.firstChild);
+
+    try {
+      handle = api.mount(host, {
+        kind: 'brew',
+        onPick: function (configId) {
+          choose(function () {
+            ui.pick = Number(configId) || 0;
+            ui.limit = BATCH;
+
+            if (ui.pick) ui.tab = 'ings';
+          });
+        },
+        dropTarget: function () { return p.doc.getElementById('vatGrid'); }
+      });
+    } catch (e) {
+      send('diag|bag column mount failed: ' + e);
+    }
+
+    p.column = { api: api, handle: handle, host: host, need: '' };
+
+    // Refused: no new try until Storage Hub hands over a new one.
+    if (handle) p.system.classList.add(COLUMN_ON);
+    else host.remove();
+
+    askForDraw();
+  }
+
+  function dropBagColumn(p) {
+    var column = p.column;
+
+    if (!column) return;
+
+    p.column = null;
+
+    if (column.handle) {
       try {
-        win.dispatchEvent(new win.Event('scroll'));
-      } catch (e) {}
-    });
-
-    return col;
-  }
-
-  function drawColumn(doc, col) {
-    col.querySelectorAll('.bh-tab').forEach(function (tab) { toggle(tab, 'on', tab.getAttribute('data-arg') === ui.tab); });
-
-    var tools = col.querySelector('.bh-tools');
-
-    toggle(tools, 'on', ui.tab === 'ings');
-    tools.querySelectorAll('.bh-fchip').forEach(function (chip) { toggle(chip, 'on', !!ui[chip.getAttribute('data-arg')]); });
-
-    var views = { now: viewNow, recipes: viewRecipes, ings: viewIngredients, barrels: viewBarrels };
-
-    setRows(doc, col.querySelector('#bhView'), views[ui.tab]());
-  }
-
-  // The list drawn row by row: a row whose drawing did not change keeps its node, so when one food's count changes
-  // only that row is replaced, and the page sees no change at all when nothing did.
-  function setRows(doc, view, rows) {
-    var old = view.__bhRows || Object.create(null);
-    var kept = Object.create(null);
-    var nodes = [];
-
-    for (var i = 0; i < rows.length; i++) {
-      var spare = old[rows[i]];
-      var node = spare && spare.length ? spare.pop() : rowNode(doc, rows[i]);
-
-      (kept[rows[i]] || (kept[rows[i]] = [])).push(node);
-      nodes.push(node);
+        column.handle.unmount();
+      } catch (e) {
+        // Storage Hub went away first; its host goes below either way.
+      }
     }
 
-    view.__bhRows = kept;
+    column.host.remove();
+    p.system.classList.remove(COLUMN_ON);
+  }
 
-    var at = view.firstChild;
+  // The food the picked drink takes lights up in the column; told only when that list changes.
+  function tellColumnNeed(goal) {
+    var column = page.column;
 
-    for (i = 0; i < nodes.length; i++) {
-      if (nodes[i] === at) at = at.nextSibling;
-      else view.insertBefore(nodes[i], at);
-    }
+    if (!column || !column.handle) return;
 
-    while (at) {
-      var next = at.nextSibling;
+    var plan = planOf(goal);
+    var ids = plan ? plan.takes.map(function (take) { return take.id; }) : isRecipe(goal) ? foodsOf(recipeOf(goal)) : [];
+    var key = ids.join(',');
 
-      view.removeChild(at);
-      at = next;
+    if (column.need === key) return;
+
+    column.need = key;
+
+    try {
+      column.handle.need(ids);
+    } catch (e) {
+      send('diag|bag column need failed: ' + e);
     }
   }
 
-  // One row's HTML (a single element) as a node.
-  function rowNode(doc, html) {
-    var holder = doc.createElement('div');
-
-    holder.innerHTML = html;
-
-    return holder.firstChild;
-  }
-
-  function toggle(node, name, isOn) {
-    if (node.classList.contains(name) !== isOn) node.classList.toggle(name, isOn);
-  }
+  // ---------- clicks ----------
 
   function onClick(e) {
     var node = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
@@ -515,24 +673,24 @@
     var arg = node.getAttribute('data-arg');
 
     switch (node.getAttribute('data-act')) {
-      case 'tab': ui.tab = arg; break;
-      case 'filter': ui[arg] = !ui[arg]; break;
-      case 'sort': ui.sort = arg; break;
-      case 'load': sendAction('load|' + arg); return;
+      case 'goal': choose(function () { ui.goal = Number(arg); ui.tab = 'drink'; if (page) page.nodes.drink.scrollTop = 0; }); return;
+      case 'tab': choose(function () { ui.tab = arg; }); return;
+      case 'filter': choose(function () { ui[arg] = !ui[arg]; ui.limit = BATCH; }); return;
+      case 'unpick': choose(function () { ui.pick = 0; ui.limit = BATCH; }); return;
+      case 'sort': choose(function () { ui.sort = arg; ui.limit = BATCH; if (page) page.nodes.list.scrollTop = 0; }); return;
+      case 'load': sendAction('load|' + goalNow()); return;
+      case 'start': sendAction('brew|' + barrel().id + '|' + goalNow()); return;
+      case 'brew': sendAction('brew|' + arg + '|' + goalNow()); return;
       case 'add': sendAction('add|' + arg); return;
       case 'remove': sendAction('remove|' + arg); return;
       case 'empty': sendAction('empty'); return;
       case 'collect': sendAction('collect|' + arg); return;
       case 'again': sendAction('collectagain'); return;
-      case 'rebrew': sendAction('rebrew|' + arg + '|' + (node.getAttribute('data-on') === '1' ? '0' : '1')); return;
-      default: return;
+      case 'rebrew': sendAction('rebrew|' + arg); return;
     }
-
-    uiVersion++;
-    refreshPages();
   }
 
-  // ---------- additions to the game's columns ----------
+  // ---------- what is drawn ----------
 
   function barrel() { return st.barrel || { id: '0', state: IDLE, locked: false, again: false }; }
 
@@ -546,31 +704,321 @@
     return null;
   }
 
-  // Under the satiety bar: the mix's quality, the next line up (or the recipe drink it makes), morale over satiety, and
-  // the satiety no bottle takes. A recipe sets its own bottle size and cap.
-  function qualityHtml() {
+  function have(id) { return (st.have && st.have[id]) || 0; }
+
+  function recipes() { return st.recipes || []; }
+
+  function recipeOf(goal) { return recipes().filter(function (r) { return r.id === goal; })[0] || null; }
+
+  function foodsOf(recipe) { return recipe ? recipe.foods.concat(recipe['with'] || []) : []; }
+
+  function planOf(goal) {
+    var recipe = isRecipe(goal) ? recipeOf(goal) : null;
+
+    return (recipe ? recipe.plan : isRecipe(goal) ? null : (st.plans || [])[goal]) || null;
+  }
+
+  // The strength drinks, best first, then the recipe drinks.
+  function goals() { return [2, 1, 0].concat(recipes().map(function (r) { return r.id; })); }
+
+  // What a barrel brews, as a drink the player can pick; null while it brews nothing.
+  function goalOfBarrel(b) { return !b || b.state === IDLE || !(b.bottles > 0) ? null : b.tier >= 0 ? b.tier : b.result; }
+
+  // The picked drink. Until the player picks one it is what the barrel brews, else the best one that can be brewed.
+  function goalNow() {
+    var all = goals();
+
+    if (ui.goal != null && all.indexOf(ui.goal) >= 0) return ui.goal;
+
+    var brewing = goalOfBarrel(openBarrel());
+    var canBrew = [2].concat(all.slice(3), 1, 0).filter(planOf);
+
+    ui.goal = brewing != null && all.indexOf(brewing) >= 0 ? brewing : canBrew.length ? canBrew[0] : 2;
+
+    return ui.goal;
+  }
+
+  function canLoad() { return barrel().state === IDLE && !barrel().locked; }
+
+  function draw() {
+    var p = page;
+
+    if (!p) return;
+
+    p.frame = 0;
+
+    var L = look();
+    var goal = goalNow();
+
+    drawCards(p, L, goal);
+    L.text(p.nodes.tabDrink, drinkOf(goal).name);
+    L.cls(p.nodes.tabDrink, 'ex-tab' + (ui.tab === 'drink' ? ' on' : ''));
+    L.cls(p.nodes.tabIngs, 'ex-tab' + (ui.tab === 'ings' ? ' on' : ''));
+    L.show(p.nodes.drink, ui.tab === 'drink');
+    L.show(p.nodes.ings, ui.tab === 'ings');
+
+    if (ui.tab === 'drink') drawDrink(p, L, goal);
+    else drawIngredients(p, L);
+
+    drawMix(p, L);
+    drawClock(p, L);
+    drawStrip(p, L, goal);
+    tellColumnNeed(goal);
+    fitFrame(p);
+  }
+
+  // The game fits its page to the window on a resize, which restyles the whole page, so it is only asked when the
+  // screen has a new size.
+  function fitFrame(p) {
+    var key = p.zoom + ':' + (p.column && p.column.handle ? 1 : 0);
+
+    if (p.fitKey === key) return;
+
+    p.fitKey = key;
+    tell(p.win, 'resize');
+    tell(p.win, 'scroll');
+  }
+
+  function drawCards(p, L, picked) {
+    L.list(p.nodes.cards, goals(), function (goal) { return goal; }, function (goal) {
+      var card = button(p.doc, 'bh-card', 'goal', goal);
+
+      card.bhPic = el(p.doc, 'img');
+      card.bhName = el(p.doc, 'b', isRecipe(goal) ? '' : TIER_CLASS[goal]);
+      card.bhBottles = el(p.doc, 'span');
+      card.bhHours = el(p.doc, 'span');
+
+      return put(card, card.bhPic, put(el(p.doc, 'div', 'bh-ctext'), card.bhName, put(el(p.doc, 'small'), card.bhBottles, card.bhHours)));
+    }, function (card, goal) {
+      var drink = drinkOf(goal);
+      var plan = planOf(goal);
+
+      L.cls(card, 'bh-card' + (plan ? ' can' : '') + (goal === picked ? ' on' : ''));
+      L.img(card.bhPic, pic(drink.icon));
+      L.text(card.bhName, drink.name);
+      L.text(card.bhBottles, plan ? say('bottles', plan.bottles) : say('noneNow'));
+      L.text(card.bhHours, plan ? hoursText(plan.hours) : '');
+    });
+  }
+
+  // ---------- the picked drink ----------
+
+  function drawDrink(p, L, goal) {
+    var n = p.nodes;
+    var drink = drinkOf(goal);
+    var plan = planOf(goal);
+    var recipe = isRecipe(goal) ? recipeOf(goal) : null;
+    var owned = (st.owned && st.owned[drink.id]) || 0;
+    var r = rules();
+
+    L.img(n.pic, pic(drink.icon));
+    L.text(n.name, drink.name);
+    L.cls(n.name, 'ex-name' + (recipe ? '' : ' ' + TIER_CLASS[goal]));
+    L.text(n.des, drink.des);
+    L.text(n.pills[0], plan ? say('bottles', plan.bottles) : say('noneNow'));
+    L.text(n.pills[1], recipe ? '' : say('band', plan ? fmt(plan.q) : bandText(goal)));
+    L.text(n.pills[2], plan ? say('takesTime', hoursText(plan.hours)) : '');
+    L.cls(n.pills[3], 'ex-pill warn');
+    L.text(n.pills[3], plan && plan.wasted > 0 ? say('wasted', num(plan.wasted)) : '');
+    L.text(n.pills[4], owned ? say('owned', owned) : '');
+    L.off(n.start, !plan || !canLoad());
+    L.off(n.load, !plan || !canLoad());
+    L.text(n.why, canLoad() ? '' : say(barrel().state === DONE ? 'whyDone' : 'whyBrewing'));
+
+    L.show(n.none, !plan);
+    L.list(n.takesList, plan ? plan.takes : [], function (take) { return take.id + ':' + take.where; }, function () { return foodRow(p); }, function (row, take) {
+      drawFood(L, row, take.id, take.where, take.urgent ? say('soon') : '', 'x' + take.n, false);
+    });
+
+    var foods = recipe ? foodsOf(recipe).map(thing) : topFor(goal);
+
+    L.text(n.foodsHead, say(recipe ? 'recipeFoods' : 'goodFor'));
+    L.show(n.foods, foods.length > 0);
+    L.list(n.foodsList, foods, function (food, i) { return food.id || i; }, function () { return foodRow(p); }, function (row, food) {
+      var left = st.left && st.left[food.id];
+      var facts = food.sat > 0 ? say('perN', perBottle(food.sat, recipe && recipe.per)) : '';
+
+      drawFood(L, row, food.id, facts, left != null ? say('spoilsIn', hoursText(left)) : '', say('haveN', have(food.id)), true);
+    });
+
+    var used = drink.used || [];
+
+    L.show(n.uses, used.length > 0 || drink.asks > 0);
+    L.list(n.usesList, used, function (use, i) { return use.make + ':' + i; }, function () { return foodRow(p); }, function (row, use) {
+      var others = (use['with'] || []).map(function (id) { return thing(id).name; }).join(say('listComma'));
+
+      drawFood(L, row, use.make, others ? say('withThese', others) : '', '', '', false);
+    });
+    L.show(n.asks, drink.asks > 0);
+    L.text(n.asks, drink.asks > 0 ? say('asks', drink.asks) : '');
+
+    [
+      say(st.spoilingFirst ? 'spoilFirst' : 'freshFirst'),
+      say('loadNote'),
+      recipe ? say('recipeRule', num(recipe.per), recipe.max) : say('recipesNote', num(r.per), r.max),
+      r.speed > 0 ? say('speedCut', Math.round(r.speed * 100)) : '',
+      recipe ? '' : say('perBottle', num(r.per)),
+      recipe ? '' : say('lines', fmt(r.low), fmt(r.high))
+    ].forEach(function (line, i) {
+      L.text(n.noteList[i], line);
+      L.show(n.noteList[i], !!line);
+    });
+  }
+
+  // One food, or something a drink goes into: a picture, a name with a line under it, and a count.
+  function foodRow(p) {
+    var row = el(p.doc, 'div', 'ex-row');
+    var small = el(p.doc, 'small');
+
+    row.bhPic = el(p.doc, 'img');
+    row.bhName = el(p.doc, 'b');
+    row.bhFacts = el(p.doc, 'span');
+    row.bhSoon = el(p.doc, 'span', 'soon');
+    row.bhCount = el(p.doc, 'b');
+
+    return put(row, row.bhPic, put(el(p.doc, 'div', 'ex-two'), row.bhName, put(small, row.bhFacts, row.bhSoon)), row.bhCount);
+  }
+
+  function drawFood(L, row, id, facts, soon, count, canAdd) {
+    var food = thing(id);
+    var isAdd = canAdd && have(id) > 0 && canLoad();
+
+    L.cls(row, 'ex-row' + (isAdd ? ' act' : ''));
+    act(row, isAdd ? 'add' : null, isAdd ? id : null);
+    L.img(row.bhPic, pic(food.icon));
+    L.text(row.bhName, food.name);
+    L.text(row.bhFacts, facts + (facts && soon ? ' \u00b7 ' : ''));
+    L.text(row.bhSoon, soon);
+    L.text(row.bhCount, count);
+    L.cls(row.bhCount, canAdd && !have(id) ? 'zero' : '');
+  }
+
+  // The foods that make a drink best: the most satiety, and for the better drinks the most morale on top.
+  function topFor(tier) {
+    var r = rules();
+    var key = r.low + ':' + r.high;
+
+    if (best.key !== key) best = { key: key, lists: [] };
+    if (best.lists[tier]) return best.lists[tier];
+
+    var score = tier === 0 ? function (i) { return i.sat; } : function (i) { return i.sat * (1 + Math.max(0, i.mood / i.sat)); };
+
+    best.lists[tier] = cat.ingList.filter(function (i) { return !i.dish && tierOf(i.mood / i.sat) === tier; })
+      .sort(function (a, b) { return score(b) - score(a); }).slice(0, 6);
+
+    return best.lists[tier];
+  }
+
+  // ---------- ingredients ----------
+
+  var SORTS = {
+    quality: function (a, b) { return b.mood / b.sat - a.mood / a.sat; },
+    sat: function (a, b) { return b.sat - a.sat; },
+    have: function (a, b) { return have(b.id) - have(a.id); }
+  };
+
+  // Every brewable food: its numbers, how many are in reach, and how many lift the barrel to the next drink.
+  function drawIngredients(p, L) {
+    var n = p.nodes;
+    var words = ui.search.trim().toLowerCase();
+    var sort = SORTS[ui.sort] || SORTS.quality;
+    var foods = cat.ingList.filter(function (i) {
+      if (ui.pick) return i.id === ui.pick;
+
+      return (!ui.rawOnly || !i.dish) && (!ui.haveOnly || have(i.id) > 0) && (!words || String(i.name).toLowerCase().indexOf(words) >= 0);
+    }).sort(function (a, b) { return sort(a, b) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+    var shown = foods.slice(0, ui.limit);
+
+    p.hasMore = foods.length > shown.length;
+    L.show(n.pick, !!ui.pick);
+    L.text(n.pick, ui.pick ? thing(ui.pick).name + ' \u00d7' : '');
+    L.cls(n.raw, 'ex-chip' + (ui.rawOnly ? ' on' : ''));
+    L.cls(n.mine, 'ex-chip' + (ui.haveOnly ? ' on' : ''));
+    Object.keys(n.sorts).forEach(function (key) { L.cls(n.sorts[key], ui.sort === key ? 'on' : ''); });
+    L.text(n.reachHead, st.reachKeeps ? say('colKeeps', tierName(STRONG)) : say('colTo', tierName(st.reachTier == null ? STRONG : st.reachTier)));
+    L.text(n.note, say('ingsNote', foods.length, cat.ingList.length));
+    L.list(n.list, shown, function (i) { return i.id; }, function (food) { return ingredientRow(p, food); }, function (row, food) { drawIngredient(L, row, food); });
+
+    if (p.hasMore && p.grow) p.grow.again();
+  }
+
+  function ingredientRow(p, food) {
+    var row = act(el(p.doc, 'div', 'bh-line bh-ing'), 'add', food.id);
+
+    row.bhPic = el(p.doc, 'img');
+    row.bhPic.loading = 'lazy';
+    row.bhName = el(p.doc, 'b');
+    row.bhSoon = el(p.doc, 'small');
+    put(row, row.bhPic, put(el(p.doc, 'div', 'ex-two'), row.bhName, row.bhSoon));
+    row.bhCells = ['sat', 'mood', 'quality', 'per', 'have', 'reach'].map(function () { return row.appendChild(el(p.doc, 'span')); });
+
+    return row;
+  }
+
+  function drawIngredient(L, row, food) {
+    var quality = food.mood / food.sat;
+    var count = have(food.id);
+    var left = st.left && st.left[food.id];
+    var reach = st.reach ? st.reach[food.id] : null;
+    var texts = [num(food.sat), num(food.mood), fmt(quality), perBottle(food.sat), count || '-', reach == null ? '-' : st.reachKeeps ? (reach >= 9 ? '9+' : reach) : '+' + reach];
+    var tones = ['', food.mood < 0 ? 'ex-bad' : '', TIER_CLASS[tierOf(quality)], '', count ? 'ex-good' : 'zero', reach == null ? 'zero' : ''];
+
+    L.img(row.bhPic, pic(food.icon));
+    L.text(row.bhName, food.name);
+    L.text(row.bhSoon, left != null ? say('spoilsIn', hoursText(left)) : '');
+    row.bhCells.forEach(function (cell, i) {
+      L.text(cell, texts[i]);
+      L.cls(cell, tones[i]);
+    });
+  }
+
+  // ---------- in the columns the game draws ----------
+
+  // Under the satiety bar: the quality, the next drink up (or the recipe drink it makes), morale over satiety, the
+  // satiety no bottle takes, and what would make it better. A recipe sets its own bottle size and cap.
+  function drawMix(p, L) {
+    var n = p.nodes;
     var m = mix();
     var r = rules();
-    var per = m.per || r.min;
-    var max = m.max || r.max;
+    var has = m.count > 0;
+    var next = !has ? say('addFood') : m.recipe ? say('makes', thing(m.recipe).name) : m.tier < STRONG ? say('nextAt', tierName(m.tier + 1), fmt(m.tier === 0 ? r.low : r.high)) : say('best');
+    var fills = '';
+    var more = '';
 
-    if (!m.count) return '<div class="bh-qrow"><span>' + esc(say('quality')) + '</span><b>-</b><span class="dim">' + esc(say('addFood')) + '</span></div>';
+    if (has && barrel().state === IDLE) {
+      var max = m.max || r.max;
 
-    var next = m.recipe ? '<span class="dim">' + esc(say('makes', thing(m.recipe).name)) + '</span>' : m.tier < 2 ? '<span class="dim">' + esc(say('nextAt', tierName(m.tier + 1), fmt(m.tier === 0 ? r.low : r.high))) + '</span>' : '<span class="dim">' + esc(say('best')) + '</span>';
-    var html = '<div class="bh-qrow"><span>' + esc(say('quality')) + '</span><b class="' + TIER_CLASS[m.tier] + '">' + fmt(m.q) + '</b>' + next + '</div>'
-      + '<div class="bh-qrow"><span>' + esc(say('morale')) + '</span><b>' + num(m.mood) + '</b><span class="dim">' + esc(say('over', num(m.sat))) + '</span></div>';
-
-    if (barrel().state !== IDLE) return html;
-
-    if (!m.canStart) return html + '<div class="bh-waste">' + esc(say('tooLittle', num(per))) + '</div>';
-
-    if (m.wasted > 0) {
-      var fills = m.bottles < max ? say('moreFills', num(m.next), m.bottles + 1) : say('full', max);
-
-      html += '<div class="bh-waste">' + esc(say('clause', say('wasted', num(m.wasted)), fills)) + '</div>';
+      if (!m.canStart) fills = say('tooLittle', num(m.per || r.min));
+      else if (m.wasted > 0) {
+        fills = say('wasted', num(m.wasted));
+        more = m.bottles < max ? say('moreFills', num(m.next), m.bottles + 1) : say('full', max);
+      }
     }
 
-    return html;
+    L.text(n.quality, has ? fmt(m.q) : '-');
+    L.cls(n.quality, 'big' + (has ? ' ' + TIER_CLASS[m.tier] : ''));
+    L.text(n.next, next);
+    L.show(n.moraleLine, has);
+    L.text(n.morale, num(m.mood));
+    L.show(n.over, has);
+    L.text(n.over, has ? say('over', num(m.sat)) : '');
+    L.show(n.fills, !!fills);
+    L.text(n.fillsNow, fills);
+    L.text(n.fillsMore, more);
+
+    var nudges = canLoad() ? st.nudges || [] : [];
+
+    L.show(n.nudgeHead, nudges.length > 0);
+    L.list(n.nudges, nudges, function (nudge) { return nudge.kind + nudge.id; }, function () { return foodRow(p); }, function (row, nudge) {
+      var isAdd = nudge.kind === 'add';
+      var food = thing(nudge.id);
+
+      L.cls(row, 'ex-row act');
+      act(row, isAdd ? 'add' : 'remove', nudge.id);
+      L.img(row.bhPic, pic(food.icon));
+      L.text(row.bhName, say(isAdd ? 'nAdd' : 'nRemove', nudge.n, food.name, nudge.recipe ? thing(nudge.recipe).name : tierName(nudge.tier), nudge.bottles));
+      L.text(row.bhFacts, isAdd ? nudge.where : say('toBag'));
+    });
   }
 
   // The quality line each drink starts at, under the game's three drink names; put back when the game redraws them.
@@ -605,50 +1053,96 @@
     }
   }
 
-  // Above the timer: when it will be ready, and what would make it better while it can still change.
-  function fermentHtml() {
+  // Above the timer: when it will be ready and what is in it. Under the start button: what else can be done with it.
+  function drawClock(p, L) {
+    var n = p.nodes;
     var b = barrel();
     var m = mix();
+    var open = openBarrel();
+    var contents = st.contents || [];
+    var when = b.state === BREWING && open ? say('readyIn', hoursText(open.remain)) : b.state === IDLE && m.canStart ? say('startNow', hoursText(m.hours)) : '';
+    var inside = b.state === BREWING ? contents.map(function (c) { return thing(c.id).name + ' x' + c.n; }).join(say('listComma')) : '';
 
-    if (b.state === BREWING) {
-      var open = openBarrel();
-      var html = open ? '<div class="bh-clock">' + esc(say('readyIn', '\u0001')).replace('\u0001', '<b>' + esc(hoursText(open.remain)) + '</b>') + '</div>' : '';
-      var inside = (st.contents || []).map(function (c) { return thing(c.id).name + ' x' + c.n; }).join(say('listComma'));
-
-      return html + (inside ? '<div class="bh-sub">' + esc(say('startedWith', inside)) + '</div>' : '');
-    }
-
-    if (b.state !== IDLE) return '';
-
-    var out = m.canStart ? '<div class="bh-clock">' + esc(say('startNow', '\u0001')).replace('\u0001', '<b>' + esc(hoursText(m.hours)) + '</b>') + '</div>' : '';
-    var nudges = st.nudges || [];
-
-    if (nudges.length && !b.locked) {
-      out += '<div class="bh-nudges">' + nudges.map(function (n) {
-        var food = thing(n.id);
-        var text = say(n.kind === 'add' ? 'nAdd' : 'nRemove', n.n, food.name, n.recipe ? thing(n.recipe).name : tierName(n.tier), n.bottles);
-        var from = n.kind === 'add' ? n.where : say('toBag');
-
-        return '<div' + act(n.kind === 'add' ? 'add' : 'remove', n.id, 'bh-nudge') + '>' + img(food.icon) + '<span>' + esc(text) + '</span><span class="from">' + esc(from) + '</span></div>';
-      }).join('') + '</div>';
-    }
-
-    return out;
+    L.show(n.readyIn, !!when);
+    L.text(n.readyIn, when);
+    L.show(n.inside, !!inside);
+    L.text(n.inside, inside ? say('startedWith', inside) : '');
+    L.show(n.againNow, b.state === DONE);
+    L.show(n.keep, b.state !== IDLE);
+    drawSwitch(L, n.keepSwitch, b);
+    L.show(n.empty, canLoad() && contents.length > 0);
   }
 
-  function switchHtml(id, isOn, label) {
-    return '<label' + act('rebrew', id, 'bh-switch' + (isOn ? ' on' : '')) + ' data-on="' + (isOn ? '1' : '0') + '"><span class="k"></span>' + esc(label) + '</label>';
+  function drawSwitch(L, node, b) {
+    L.cls(node, 'ex-sw' + (b.again ? ' on' : ''));
+    act(node, 'rebrew', b.id + '|' + (b.again ? '0' : '1'));
   }
 
-  // Under the game's start button: collect and brew again, the brew-again switch, or empty the barrel.
-  function buttonsHtml() {
-    var b = barrel();
+  // ---------- every barrel ----------
 
-    if (b.state === DONE) return '<button' + act('again', null, 'bh-btn2') + '>' + esc(say('again')) + '</button>' + switchHtml(b.id, b.again, say('againWhen'));
-    if (b.state === BREWING) return switchHtml(b.id, b.again, say('againWhen'));
-    if ((st.contents || []).length && !b.locked) return '<button' + act('empty', null, 'bh-btn2 ghost') + '>' + esc(say('empty')) + '</button>';
+  // Ready ones first, then the ones that brew, the soonest first, then the empty ones.
+  function barrelsInOrder() {
+    var rank = function (b) { return b.state === DONE ? 0 : b.state === BREWING ? 1 : 2; };
 
-    return '';
+    return (st.barrels || []).map(function (b, i) { return { b: b, i: i }; }).sort(function (x, y) {
+      return rank(x.b) - rank(y.b) || (x.b.state === BREWING ? x.b.remain - y.b.remain : 0) || x.i - y.i;
+    }).map(function (x) { return x.b; });
+  }
+
+  function drawStrip(p, L, goal) {
+    var barrels = barrelsInOrder();
+    var ready = barrels.filter(function (b) { return b.state === DONE; }).length;
+    var plan = planOf(goal);
+
+    L.text(p.nodes.ready, ready ? say('nReady', ready) : '');
+    L.list(p.nodes.vats, barrels, function (b) { return b.id; }, function () { return barrelCard(p); }, function (card, b) {
+      var made = goalOfBarrel(b);
+      var drink = made == null ? null : drinkOf(made);
+      var state = b.state === DONE ? say('ready') : b.state === BREWING ? say('hoursLeft', hoursText(b.remain)) : say('emptyBarrel');
+
+      L.cls(card, 'bh-vat' + (b.open ? ' open' : '') + (b.state === DONE ? ' done' : ''));
+      L.img(card.bhPic, drink ? pic(drink.icon) : '');
+      L.text(card.bhName, drink ? drink.name : b.name);
+      L.text(card.bhCount, drink ? b.bottles : '');
+      L.text(card.bhWhere, b.open ? say('thisOne') : drink ? b.name : '');
+      L.text(card.bhState, state);
+      L.cls(card.bhState, b.state === DONE ? 'ex-good' : '');
+      L.show(card.bhBar, b.state === BREWING);
+      L.bar(card.bhBar, b.state === BREWING && b.total > 0 ? 1 - b.remain / b.total : 0);
+      L.show(card.bhCollect, b.state === DONE);
+      act(card.bhCollect, 'collect', b.id);
+      L.show(card.bhBrew, b.state === IDLE);
+      L.off(card.bhBrew, !plan);
+      act(card.bhBrew, 'brew', b.id);
+      L.img(card.bhBrewPic, pic(drinkOf(goal).icon));
+      L.show(card.bhKeep, b.state !== IDLE);
+      drawSwitch(L, card.bhSwitch, b);
+    });
+  }
+
+  function barrelCard(p) {
+    var doc = p.doc;
+    var card = el(doc, 'div', 'bh-vat');
+
+    card.bhPic = el(doc, 'img');
+    card.bhCount = el(doc, 'em');
+    card.bhName = el(doc, 'b');
+    card.bhWhere = el(doc, 'span');
+    card.bhState = el(doc, 'small');
+    card.bhBar = put(el(doc, 'div', 'ex-bar'), el(doc, 'i'));
+    card.bhCollect = button(doc, 'ex-go', 'collect', null, say('collect'));
+    card.bhBrewPic = el(doc, 'img');
+    card.bhBrew = put(button(doc, 'ex-go', 'brew', null), card.bhBrewPic, el(doc, 'span', '', say('brewHere')));
+    card.bhSwitch = button(doc, 'ex-sw', 'rebrew', null);
+    card.bhKeep = put(el(doc, 'div', 'bh-keep'), card.bhSwitch, el(doc, 'span', '', say('againShort')));
+
+    return put(card, put(el(doc, 'div', 'bh-vatpic'), card.bhPic, card.bhCount), put(el(doc, 'div', 'ex-two'), card.bhName, put(el(doc, 'small'), card.bhWhere), card.bhState, card.bhBar), card.bhKeep, card.bhCollect, card.bhBrew);
+  }
+
+  // ---------- the game's items ----------
+
+  function toggle(node, name, isOn) {
+    if (node.classList.contains(name) !== isOn) node.classList.toggle(name, isOn);
   }
 
   var TINTS = ['bh-poor', 'bh-avg', 'bh-strong'];
@@ -751,169 +1245,6 @@
         tip.textContent += '\n' + say('tipMorale', num(food.mood), fmt(q)) + '\n' + say('tipAlone', drinkOf(tierOf(q)).name, perBottle(food.sat));
       } catch (e) {}
     };
-  }
-
-  // ---------- the fourth column ----------
-
-  function chip(t) {
-    var food = thing(t.id);
-
-    return '<span class="bh-chip' + (t.urgent ? ' urgent' : '') + '" title="' + esc(t.where) + '">' + img(food.icon) + esc(t.n + ' ' + food.name) + '<i>' + esc(t.where) + '</i></span>';
-  }
-
-  function head(drink, tier, second, right) {
-    return '<div class="bh-head">' + img(drink.icon) + '<div><b class="' + TIER_CLASS[tier] + '">' + esc(drink.name) + '</b><div class="bh-sub">' + second + '</div></div>' + (right || '') + '</div>';
-  }
-
-  // The best barrel of each drink from the food in reach, with where each part comes from.
-  function viewNow() {
-    var plans = st.plans || [];
-    var canLoad = barrel().state === IDLE && !barrel().locked;
-    var rows = ['<div class="bh-sub">' + esc(say('twoSentences', say('nowNote'), say(st.spoilingFirst ? 'spoilFirst' : 'freshFirst'))) + '</div>'];
-
-    [2, 1, 0].forEach(function (tier) {
-      var drink = drinkOf(tier);
-      var p = plans[tier];
-
-      if (!p) {
-        rows.push('<div class="bh-card dim">' + head(drink, tier, esc(say('noPlan'))) + '</div>');
-
-        return;
-      }
-
-      var line = esc(say('bottles', p.bottles)) + ' &middot; ' + esc(say('band', fmt(p.q))) + ' &middot; ' + esc(hoursText(p.hours));
-      var load = '<button' + act('load', tier, 'bh-load') + (canLoad ? '' : ' disabled') + '>' + esc(say('load')) + '</button>';
-
-      rows.push('<div class="bh-card">' + head(drink, tier, line, load)
-        + '<div class="bh-chips">' + (p.takes || []).map(chip).join('') + '</div>'
-        + (p.wasted > 0 ? '<div class="bh-sub warn">' + esc(say('wasted', num(p.wasted))) + '</div>' : '') + '</div>');
-    });
-
-    rows.push('<div class="bh-sub">' + esc(say('loadNote')) + '</div>');
-
-    return rows;
-  }
-
-  // The foods that make a drink best: the most satiety, and for the better drinks the most morale on top.
-  function topFor(tier) {
-    var list = cat.ingList.filter(function (i) { return !i.dish && i.sat > 0 && tierOf(i.mood / i.sat) === tier; });
-    var score = tier === 0 ? function (i) { return -i.sat; } : function (i) { return -(i.sat * (1 + Math.max(0, i.mood / i.sat))); };
-
-    return list.sort(function (a, b) { return score(a) - score(b); }).slice(0, 6);
-  }
-
-  function viewRecipes() {
-    var r = rules();
-    var plans = st.plans || [];
-    var rows = ['<div class="bh-sub">' + esc(say('recipesNote', num(r.per), r.max)) + '</div>'];
-
-    [2, 1, 0].forEach(function (tier) {
-      var drink = drinkOf(tier);
-      var p = plans[tier];
-      var can = '<span class="bh-can' + (p ? ' ok' : '') + '">' + esc(!p ? say('noneNow') : say('canMake', p.bottles)) + '</span>';
-      var best = topFor(tier);
-      var used = drink.used || [];
-      var html = '<div class="bh-card">' + head(drink, tier, esc(tierName(tier) + ' \u00b7 ' + say('band', bandText(tier))), can)
-        + (drink.des ? '<div class="bh-desc">' + esc(drink.des) + '</div>' : '');
-
-      if (best.length) {
-        html += '<div class="bh-lbl">' + esc(say('goodFor')) + '</div><div class="bh-chips">'
-          + best.map(function (i) { return '<span class="bh-chip">' + img(i.icon) + esc(i.name) + '<i>' + fmt(i.mood / i.sat) + '</i></span>'; }).join('') + '</div>';
-      }
-
-      if (used.length || drink.asks) {
-        html += '<div class="bh-lbl">' + esc(say('usedIn')) + '</div><div class="bh-uses">'
-          + used.map(function (u) {
-            var make = thing(u.make);
-            var others = (u['with'] || []).map(function (id) { return thing(id).name; }).join(say('listComma'));
-
-            return '<span>' + img(make.icon) + esc(make.name) + (others ? ' <i>+ ' + esc(others) + '</i>' : '') + '</span>';
-          }).join('')
-          + (drink.asks ? '<span class="ask">' + esc(say('asks', drink.asks)) + '</span>' : '') + '</div>';
-      }
-
-      rows.push(html + '</div>');
-    });
-
-    var talents = [];
-
-    if (r.speed > 0) talents.push(say('speedCut', Math.round(r.speed * 100)));
-
-    talents.push(say('perBottle', num(r.per)));
-    talents.push(say('lines', fmt(r.low), fmt(r.high)));
-    rows.push('<div class="bh-lbl">' + esc(say('talents')) + '</div>');
-    rows.push('<div class="bh-sub">' + talents.map(esc).join('<br>') + '</div>');
-
-    return rows;
-  }
-
-  var SORTS = {
-    quality: function (a, b) { return b.mood / b.sat - a.mood / a.sat; },
-    sat: function (a, b) { return b.sat - a.sat; },
-    have: function (a, b) { return have(b.id) - have(a.id); }
-  };
-
-  function have(id) { return (st.have && st.have[id]) || 0; }
-
-  // Every brewable food: its numbers, how many are in reach, and how many lift the barrel to the next drink.
-  function viewIngredients() {
-    var words = ui.search.trim().toLowerCase();
-    var all = cat.ingList.filter(function (i) { return i.sat > 0; });
-    var foods = all.filter(function (i) {
-      return (!ui.rawOnly || !i.dish) && (!ui.haveOnly || have(i.id) > 0) && (!words || String(i.name).toLowerCase().indexOf(words) >= 0);
-    });
-    var sort = SORTS[ui.sort] || SORTS.quality;
-
-    foods.sort(function (a, b) { return sort(a, b) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
-
-    var reachHead = st.reachKeeps ? say('colKeeps', tierName(2)) : say('colTo', tierName(st.reachTier == null ? 2 : st.reachTier));
-    var sortHead = function (key, word) { return '<span' + act('sort', key, ui.sort === key ? 'on' : '') + '>' + esc(say(word)) + '</span>'; };
-    var rows = ['<div class="bh-trow bh-th"><span></span><span>' + esc(say('colIng')) + '</span>' + sortHead('sat', 'colSat')
-      + '<span>' + esc(say('colMood')) + '</span>' + sortHead('quality', 'colQual') + '<span>' + esc(say('colPer')) + '</span>'
-      + sortHead('have', 'colHave') + '<span>' + esc(reachHead) + '</span></div>'];
-
-    foods.forEach(function (i) {
-      var q = i.mood / i.sat;
-      var h = have(i.id);
-      var reach = st.reach ? st.reach[i.id] : null;
-      var reachText = reach == null ? '-' : st.reachKeeps ? (reach >= 9 ? '9+' : String(reach)) : '+' + reach;
-
-      rows.push('<div' + act('add', i.id, 'bh-trow') + '>' + img(i.icon) + '<span class="nm">' + esc(i.name) + '</span><span>' + num(i.sat) + '</span>'
-        + '<span class="' + (i.mood < 0 ? 'neg' : '') + '">' + num(i.mood) + '</span><span class="' + TIER_CLASS[tierOf(q)] + '">' + fmt(q) + '</span>'
-        + '<span>' + perBottle(i.sat) + '</span><span class="' + (h ? 'have' : 'dim') + '">' + (h || '-') + '</span><span class="dim">' + reachText + '</span></div>');
-    });
-
-    rows.push('<div class="bh-sub">' + esc(say('ingsNote', foods.length, all.length)) + '</div>');
-
-    return rows;
-  }
-
-  // Every brewing barrel in the base: what it brews, how long is left, and its own buttons.
-  function viewBarrels() {
-    var rows = ['<div class="bh-sub">' + esc(say('barrelsNote')) + '</div>'];
-
-    (st.barrels || []).forEach(function (b) {
-      var drink = b.tier >= 0 ? drinkOf(b.tier) : thing(b.result);
-      var name = b.name + (b.open ? ' ' + say('thisOne') : '');
-      var what = b.state !== IDLE && b.bottles > 0 ? b.bottles + ' x ' + drink.name : say('nothing');
-      var right = '<span class="bh-can">' + esc(say('emptyBarrel')) + '</span>';
-      var body = '';
-
-      if (b.state === BREWING) {
-        var done = b.total > 0 ? Math.round(100 * (1 - b.remain / b.total)) : 0;
-
-        right = '<span class="bh-can">' + esc(say('hoursLeft', hoursText(b.remain))) + '</span>';
-        body = '<div class="bh-prog"><i style="width:' + Math.max(0, Math.min(100, done)) + '%"></i></div>';
-      } else if (b.state === DONE) {
-        right = '<span class="bh-can ok">' + esc(say('ready')) + '</span>';
-        body = '<button' + act('collect', b.id, 'bh-load go') + '>' + esc(say('collect')) + '</button>';
-      }
-
-      rows.push('<div class="bh-card"><div class="bh-head">' + img(b.state !== IDLE ? drink.icon : null) + '<div><b>' + esc(name) + '</b><div class="bh-sub">' + esc(what) + '</div></div>' + right + '</div>'
-        + body + (b.state !== IDLE ? switchHtml(b.id, b.again, say('againWhen')) : '') + '</div>');
-    });
-
-    return rows;
   }
 
   // Runs once the Toolkit's page API is there: at once when its script ran first, else when it runs. The plugin sends

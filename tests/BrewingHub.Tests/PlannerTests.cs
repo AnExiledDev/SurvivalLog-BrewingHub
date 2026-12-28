@@ -283,4 +283,38 @@ public class PlannerTests
 
         Assert.Equal((NudgeKind.Add, Berry, BerryWine, 2), nudges.Select(n => (n.Kind, n.Stack.ItemId, n.Next.Recipe, n.Next.Bottles)).Single());
     }
+
+    [Fact]
+    public void A_recipe_drink_is_planned_from_its_own_food_alone_up_to_its_bottle_cap()
+    {
+        var plan = Planner.For(WithBerryWine, new[] { S(1, Berry, 60), S(2, Mushroom, 50) }, BerryWine, true, true);
+
+        Assert.NotNull(plan);
+        Assert.Equal(new Goal(BerryWine), plan!.Goal);
+        Assert.Equal((BerryWine, 9, 0.0), (plan.Brew.Recipe, plan.Brew.Bottles, plan.Brew.Wasted));
+        Assert.Equal(new[] { (Berry, 36) }, plan.Takes.Select(take => (take.Stack.ItemId, take.Units)));
+    }
+
+    [Fact]
+    public void A_recipe_that_needs_both_foods_is_planned_with_both_or_not_at_all()
+    {
+        var both = Shipped with
+        {
+            Recipes = new[] { new BrewRecipe(BerryWine, new HashSet<int> { Berry }, new HashSet<int> { Mushroom }, true, 40, 9, 24, 0.2, 72) },
+        };
+
+        Assert.Null(Planner.For(both, new[] { S(1, Berry, 60) }, BerryWine, true, true));
+
+        var plan = Planner.For(both, new[] { S(1, Berry, 60), S(2, Mushroom, 5) }, BerryWine, true, true);
+
+        Assert.Equal(BerryWine, plan!.Brew.Recipe);
+        Assert.Equal(new[] { Berry, Mushroom }, plan.Takes.Select(take => take.Stack.ItemId).Distinct().OrderBy(id => id));
+    }
+
+    [Fact]
+    public void A_drink_no_recipe_makes_and_a_recipe_with_too_little_food_give_no_plan()
+    {
+        Assert.Null(Planner.For(Shipped, new[] { S(1, Berry, 60) }, BerryWine, true, true));
+        Assert.Null(Planner.For(WithBerryWine, new[] { S(1, Berry, 3) }, BerryWine, true, true));
+    }
 }

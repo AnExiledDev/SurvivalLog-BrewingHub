@@ -15,6 +15,8 @@ public class ParseAndTextsTests
     public void The_page_commands_parse_to_what_the_plugin_acts_on()
     {
         Assert.Equal(new PageCommand.Load(2), PageCommand.Parse(P + "load|2"));
+        Assert.Equal(new PageCommand.Load(2158), PageCommand.Parse(P + "load|2158"));
+        Assert.Equal(new PageCommand.Brew(9007199254740993, 1), PageCommand.Parse(P + "brew|9007199254740993|1"));
         Assert.Equal(new PageCommand.Add(101), PageCommand.Parse(P + "add|101"));
         Assert.Equal(new PageCommand.Remove(101), PageCommand.Parse(P + "remove|101"));
         Assert.Equal(new PageCommand.Empty(), PageCommand.Parse(P + "empty"));
@@ -26,8 +28,10 @@ public class ParseAndTextsTests
     }
 
     [Theory]
-    [InlineData("load|3")]
     [InlineData("load|-1")]
+    [InlineData("load|x")]
+    [InlineData("brew|0|1")]
+    [InlineData("brew|77")]
     [InlineData("add|0")]
     [InlineData("add|abc")]
     [InlineData("collect|0")]
@@ -92,14 +96,15 @@ public class ParseAndTextsTests
     {
         var script = PageScriptText();
         var keys = Texts.Page.Select(w => w.Key).Concat(Texts.PageCounts.Select(c => c.Name)).ToHashSet();
-        var looked = Regex.Matches(script, @"say\('([A-Za-z0-9]+)'(?!\s*\+)").Select(m => m.Groups[1].Value);
-        var tabled = Regex.Matches(script, @"'((?:tab|col|n)[A-Z][A-Za-z0-9]*|spoilFirst|freshFirst|rawOnly|haveOnly)'").Select(m => m.Groups[1].Value);
-        var used = looked.Concat(tabled).Concat(new[] { "tier0", "tier1", "tier2" }).ToList();
+        var used = Regex.Matches(script, @"'([A-Za-z0-9]+)'").Select(m => m.Groups[1].Value).ToHashSet();
+        var asked = Regex.Matches(script, @"say\('([A-Za-z0-9]+)'(?!\s*\+)").Select(m => m.Groups[1].Value).ToHashSet();
 
-        Assert.Contains("nRemove", used);
-        Assert.Contains("colKeeps", used);
+        Assert.Contains("loadStart", asked);
 
-        foreach (var key in used) Assert.True(keys.Contains(key), key);
+        foreach (var key in asked) Assert.True(keys.Contains(key), key);
+
+        // The other way round too: a word the page never asks for would only be translated for nothing.
+        foreach (var key in keys) Assert.True(used.Contains(key) || key is "tier0" or "tier1" or "tier2", key + " is never shown");
     }
 
     [Fact]

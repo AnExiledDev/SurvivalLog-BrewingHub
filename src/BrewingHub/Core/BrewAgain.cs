@@ -2,69 +2,43 @@ using System.Collections.Generic;
 
 namespace BrewingHub.Core;
 
-/// <summary>What brew again would make in a barrel: a strength drink, nothing because it made a brew recipe's drink, or nothing known.</summary>
-public abstract record Repeat
-{
-    private Repeat()
-    {
-    }
-
-    /// <summary>One of the three strength drinks: 0 Poor, 1 Average, 2 Strong.</summary>
-    public sealed record Strength(int Tier) : Repeat;
-
-    /// <summary>A brew recipe's drink, like Craft Beer from corn alone. Brew again does not repeat these.</summary>
-    public sealed record Recipe : Repeat;
-
-    public sealed record Unknown : Repeat;
-}
-
 /// <summary>
-/// The strength drink each barrel brews again: the one it is making or made, else the one it was last filled for here.
-/// A barrel making a brew recipe's drink forgets the strength drink it made before, so an old one never comes back
-/// after a recipe brew. Main thread only.
+/// The drink each barrel brews again: the one it is making or made, else the one it was last filled for here. Main thread
+/// only.
 /// </summary>
 public sealed class BrewAgain
 {
-    private readonly Dictionary<long, int> _tiers = new();
+    private readonly Dictionary<long, Goal> _goals = new();
 
-    public void Filled(long furnitureId, int tier) => _tiers[furnitureId] = tier;
+    public void Filled(long furnitureId, Goal goal) => _goals[furnitureId] = goal;
 
     /// <summary>Notes what a barrel is making, from every read of it.</summary>
     public void Saw(Catalog catalog, Barrel barrel)
     {
-        switch (Making(catalog, barrel))
-        {
-            case Repeat.Strength strength:
-                _tiers[barrel.FurnitureId] = strength.Tier;
-                break;
-            case Repeat.Recipe:
-                _tiers.Remove(barrel.FurnitureId);
-                break;
-        }
+        if (Making(catalog, barrel) is { } goal) _goals[barrel.FurnitureId] = goal;
     }
 
-    public Repeat Of(Catalog catalog, Barrel barrel)
+    /// <summary>The drink to brew again, or null when nothing is known.</summary>
+    public Goal? Of(Catalog catalog, Barrel barrel)
     {
-        var making = Making(catalog, barrel);
+        if (Making(catalog, barrel) is { } making) return making;
 
-        if (making is not Repeat.Unknown) return making;
-
-        return _tiers.TryGetValue(barrel.FurnitureId, out var tier) ? new Repeat.Strength(tier) : making;
+        return _goals.TryGetValue(barrel.FurnitureId, out var goal) ? goal : null;
     }
 
     /// <summary>Called when a load or a trip gives the barrels new ids.</summary>
-    public void Follow(IReadOnlyDictionary<long, long> map) => IdMoves.Follow(_tiers, map, (tier, _) => tier);
+    public void Follow(IReadOnlyDictionary<long, long> map) => IdMoves.Follow(_goals, map, (goal, _) => goal);
 
-    public void Clear() => _tiers.Clear();
+    public void Clear() => _goals.Clear();
 
     /// <summary>
-    /// The drink a brewing or finished barrel is making. Until the catalog knows the strength drinks (a catalog built
+    /// The drink a brewing or finished barrel is making. Until the catalog knows the three drinks by quality (a catalog built
     /// before any barrel stood), no drink can be told apart, so nothing is known.
     /// </summary>
-    private static Repeat Making(Catalog catalog, Barrel barrel)
+    private static Goal? Making(Catalog catalog, Barrel barrel)
     {
-        if (barrel.State == BarrelState.Idle || barrel.ResultItemId <= 0 || catalog.Drinks.Count == 0) return new Repeat.Unknown();
+        if (barrel.State == BarrelState.Idle || barrel.ResultItemId <= 0 || catalog.Drinks.Count == 0) return null;
 
-        return catalog.TierOf(barrel.ResultItemId) is { } tier ? new Repeat.Strength(tier) : new Repeat.Recipe();
+        return catalog.TierOf(barrel.ResultItemId) ?? barrel.ResultItemId;
     }
 }

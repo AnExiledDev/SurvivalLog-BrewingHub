@@ -8,7 +8,7 @@ namespace BrewingHub.Core;
 public sealed record Take(Stack Stack, int Units);
 
 /// <summary>A full barrel of one drink: what goes in, from where, and what it brews.</summary>
-public sealed record Plan(int Tier, IReadOnlyList<Take> Takes, Brew Brew)
+public sealed record Plan(Goal Goal, IReadOnlyList<Take> Takes, Brew Brew)
 {
     public int Units => Takes.Sum(take => take.Units);
 }
@@ -34,14 +34,40 @@ public static class Planner
     private const int MaxSteps = 400;
     private const double MostOvershoot = 0.6;
 
-    public static Plan? For(Rules rules, IEnumerable<Stack> pool, int tier, bool isSpoilingFirst, bool canSplit)
+    public static Plan? For(Rules rules, IEnumerable<Stack> pool, Goal goal, bool isSpoilingFirst, bool canSplit) => goal.IsRecipe
+        ? ForRecipe(rules, pool, goal, isSpoilingFirst, canSplit)
+        : ForTier(rules, pool, goal.Number, null, isSpoilingFirst, canSplit);
+
+    /// <summary>
+    /// A brew recipe's drink: the same search over the recipe's foods alone, with the recipe's bottle size and cap. Quality
+    /// makes no difference to a recipe, so the search runs on rules where every mix is the one drink. The game takes the
+    /// first recipe that matches, so the barrel found is checked against the real rules.
+    /// </summary>
+    private static Plan? ForRecipe(Rules rules, IEnumerable<Stack> pool, Goal goal, bool isSpoilingFirst, bool canSplit)
+    {
+        var recipe = rules.Recipes?.FirstOrDefault(row => row.ProductId == goal.Number);
+
+        if (recipe == null) return null;
+
+        var one = rules with { Low = double.MinValue, High = double.MaxValue, PerBottle = recipe.PerBottle, MaxBottles = recipe.MaxBottles, AgedRatio = 0, Recipes = null };
+        var foods = pool.Where(stack => recipe.GroupA.Contains(stack.ItemId) || recipe.GroupB.Contains(stack.ItemId));
+        var plan = ForTier(one, foods, 1, recipe, isSpoilingFirst, canSplit);
+
+        if (plan == null) return null;
+
+        var brew = BrewMath.Of(rules, plan.Takes.Aggregate(Mix.None, (mix, take) => mix.Add(take.Stack, take.Units)));
+
+        return brew.Recipe == recipe.ProductId ? new Plan(goal, plan.Takes, brew) : null;
+    }
+
+    private static Plan? ForTier(Rules rules, IEnumerable<Stack> pool, int tier, BrewRecipe? recipe, bool isSpoilingFirst, bool canSplit)
     {
         var order = InOrder(pool.Where(IsUsable), isSpoilingFirst).ToList();
 
         if (order.Count == 0) return null;
 
         var kinds = KindsOf(rules, order, canSplit);
-        var best = new Best(rules, tier, isSpoilingFirst, canSplit);
+        var best = new Best(rules, tier, recipe, isSpoilingFirst, canSplit);
 
         foreach (var kind in kinds)
         {
@@ -377,6 +403,7 @@ public static class Planner
     {
         private readonly Rules _rules;
         private readonly int _tier;
+        private readonly BrewRecipe? _recipe;
         private readonly bool _isSpoilingFirst;
         private readonly bool _canSplit;
         private double _score = double.NegativeInfinity;
@@ -384,10 +411,11 @@ public static class Planner
         private Picked? _picked;
         private List<Take>? _takes;
 
-        public Best(Rules rules, int tier, bool isSpoilingFirst, bool canSplit)
+        public Best(Rules rules, int tier, BrewRecipe? recipe, bool isSpoilingFirst, bool canSplit)
         {
             _rules = rules;
             _tier = tier;
+            _recipe = recipe;
             _isSpoilingFirst = isSpoilingFirst;
             _canSplit = canSplit;
         }
@@ -445,13 +473,15 @@ public static class Planner
 
         /// <summary>
         /// Whether this barrel makes the drink and beats the best so far; when it does, it becomes the best. A barrel
-        /// that matches a brew recipe makes the recipe's drink instead, so it never counts.
+        /// that matches a brew recipe makes the recipe's drink instead, so it never counts. A search for a recipe's drink
+        /// holds only that recipe's foods, and needs one of each group when the recipe asks for both.
         /// </summary>
         private bool Keep(Mix mix, int lines, double hours)
         {
             var brew = BrewMath.Of(_rules, mix);
 
             if (!brew.CanStart || brew.Recipe != 0 || brew.Tier != _tier) return false;
+            if (_recipe is { RequireBoth: true } && !_recipe.Matches(mix.Items ?? ItemCounts.Empty)) return false;
 
             var score = BottleWorth * brew.Bottles - brew.Wasted / _rules.PerBottle - LineCost * lines - ItemCost * mix.Count;
             var isBetter = score > _score + SameScore

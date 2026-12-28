@@ -24,7 +24,10 @@ public static class BrewWarmUp
     public static WarmUpResult Run()
     {
         var catalog = MadeUpCatalog();
-        var rules = Rules.Shipped;
+        var rules = Rules.Shipped with
+        {
+            Recipes = new[] { new BrewRecipe(204, new HashSet<int> { Berry }, new HashSet<int>(), false, 40, 9, 24, 0.2, 72) },
+        };
         var stock = new List<Stack>
         {
             Of(catalog, 1, Berry, 25, Role, 40),

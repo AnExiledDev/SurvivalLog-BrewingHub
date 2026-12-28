@@ -3,6 +3,15 @@
 // and other events that bubble. Test code only; nothing here ships.
 var window = this;
 
+// What the Root.html window hears; raise() is a mod telling the others something.
+var heard = {};
+
+function addEventListener(type, listener) { (heard[type] = heard[type] || []).push(listener); }
+
+function removeEventListener(type, listener) { heard[type] = (heard[type] || []).filter(function (one) { return one !== listener; }); }
+
+function raise(type) { (heard[type] || []).slice().forEach(function (listener) { listener({ type: type }); }); }
+
 var location = { protocol: 'https:', href: 'https://game.local/Root.html' };
 
 var intervals = [];
@@ -45,7 +54,7 @@ var FakeElement = class {
     this.attrs = {};
     this.classes = [];
     this.listeners = {};
-    this.style = {};
+    this.style = { setProperty: function (name, value) { this[name] = value; }, removeProperty: function (name) { delete this[name]; } };
     this.value = '';
     this.disabled = false;
     this.scrollTop = 0;
@@ -77,6 +86,14 @@ var FakeElement = class {
 
   get lastElementChild() {
     for (var i = this.children.length - 1; i >= 0; i--) if (this.children[i].tagName !== '#text') return this.children[i];
+
+    return null;
+  }
+
+  get lastChild() { return this.children.length ? this.children[this.children.length - 1] : null; }
+
+  get nextElementSibling() {
+    for (var next = this.nextSibling; next; next = next.nextSibling) if (next.tagName !== '#text') return next;
 
     return null;
   }
@@ -177,6 +194,8 @@ var FakeElement = class {
   getAttribute(name) { return this.hasAttribute(name) ? this.attrs[name] : null; }
 
   setAttribute(name, value) { this.attrs[name] = String(value); }
+
+  removeAttribute(name) { delete this.attrs[name]; }
 
   addEventListener(type, listener) {
     (this.listeners[type] = this.listeners[type] || []).push(listener);
@@ -406,8 +425,9 @@ function openBrewing() {
   frame.contentWindow = {
     State: { bagItems: [], barrelItems: [] },
     scrolls: 0,
+    resizes: 0,
     Event: function (type) { this.type = type; },
-    dispatchEvent: function (event) { if (event.type === 'scroll') frame.contentWindow.scrolls++; },
+    dispatchEvent: function (event) { if (event.type === 'scroll') frame.contentWindow.scrolls++; else if (event.type === 'resize') frame.contentWindow.resizes++; },
     showItemTip: function (item) { doc.getElementById('itemTooltip').textContent = item.name; }
   };
 
@@ -437,11 +457,26 @@ function addItem(gridId, instanceId, configId, isBrewable) {
   return el;
 }
 
-// The text a node shows, every descendant included.
+// The text of the first match that the player can see, every descendant included.
 function shown(selector) {
   var node = brewPage().querySelector(selector);
 
-  return node ? node.textContent : '';
+  return node && isShown(node) ? shownText(node) : '';
+}
+
+function isShown(element) {
+  for (var node = element; node; node = node.parentElement) if (node.style.display === 'none') return false;
+
+  return true;
+}
+
+function shownText(element) {
+  return element.style.display === 'none' ? '' : element.text + element.children.map(shownText).join(' ');
+}
+
+// How many matches the player can see.
+function seen(selector) {
+  return brewPage().querySelectorAll(selector).filter(isShown);
 }
 
 // An event of any type, bubbling from the target as focusin, focusout and input do in a browser.
@@ -474,9 +509,9 @@ function click(target) {
   }
 }
 
-// The first part of the brewing screen with this data-act (and data-arg, when given).
+// The first part of the brewing screen the player can see with this data-act (and data-arg, when given).
 function act(name, arg) {
   return brewPage().querySelectorAll('[data-act]').filter(function (node) {
-    return node.getAttribute('data-act') === name && (arg === undefined || node.getAttribute('data-arg') === String(arg));
+    return node.getAttribute('data-act') === name && isShown(node) && (arg === undefined || node.getAttribute('data-arg') === String(arg));
   })[0] || null;
 }

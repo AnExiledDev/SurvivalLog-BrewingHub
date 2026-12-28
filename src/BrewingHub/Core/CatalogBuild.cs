@@ -41,7 +41,7 @@ public interface ICatalogTables
 
 /// <summary>
 /// Builds the catalog a row at a time (run it as a SlicedJob): the recipes that take each drink, the requests that ask
-/// for it, the names of everything they name and of the brew recipes' drinks, which foods are dishes, and every brewable food. It waits for the web
+/// for it, the names of everything they name, which foods are dishes, and every brewable food. It waits for the web
 /// icons last, then puts the catalog together. Sliced or run at once, it builds the same catalog.
 /// </summary>
 public sealed class CatalogBuild
@@ -60,19 +60,20 @@ public sealed class CatalogBuild
 
     public IEnumerable<bool> Steps()
     {
-        var drinkIds = _tables.Drinks;
+        var tiers = _tables.Drinks.Count;
+        var drinkIds = _tables.Drinks.Concat(_tables.RecipeDrinks.Where(id => !_tables.Drinks.Contains(id)).Distinct()).ToList();
         var uses = new List<Use>[drinkIds.Count];
         var asks = new int[drinkIds.Count];
 
-        for (var tier = 0; tier < drinkIds.Count; tier++) uses[tier] = new List<Use>();
+        for (var i = 0; i < drinkIds.Count; i++) uses[i] = new List<Use>();
 
         foreach (var (materials, products) in _tables.Productions())
         {
-            for (var tier = 0; tier < drinkIds.Count; tier++)
+            for (var i = 0; i < drinkIds.Count; i++)
             {
-                var drinkId = drinkIds[tier];
+                var drinkId = drinkIds[i];
 
-                if (products.Count > 0 && materials.Contains(drinkId)) uses[tier].Add(new Use(products[0], materials.Where(id => id != drinkId).ToList()));
+                if (products.Count > 0 && materials.Contains(drinkId)) uses[i].Add(new Use(products[0], materials.Where(id => id != drinkId).ToList()));
             }
 
             yield return true;
@@ -80,9 +81,9 @@ public sealed class CatalogBuild
 
         foreach (var demands in _tables.Requests())
         {
-            for (var tier = 0; tier < drinkIds.Count; tier++)
+            for (var i = 0; i < drinkIds.Count; i++)
             {
-                if (demands.Contains(drinkIds[tier])) asks[tier]++;
+                if (demands.Contains(drinkIds[i])) asks[i]++;
             }
 
             yield return true;
@@ -91,14 +92,14 @@ public sealed class CatalogBuild
         var named = new Dictionary<int, (string Name, string? IconName)>();
         var descriptions = new string[drinkIds.Count];
 
-        for (var tier = 0; tier < drinkIds.Count; tier++)
+        for (var i = 0; i < drinkIds.Count; i++)
         {
-            Name(named, drinkIds[tier]);
-            descriptions[tier] = _tables.Description(drinkIds[tier]);
+            Name(named, drinkIds[i]);
+            descriptions[i] = _tables.Description(drinkIds[i]);
 
             yield return true;
 
-            foreach (var use in uses[tier])
+            foreach (var use in uses[i])
             {
                 Name(named, use.MakesId);
 
@@ -107,8 +108,6 @@ public sealed class CatalogBuild
                 yield return true;
             }
         }
-
-        foreach (var id in _tables.RecipeDrinks) Name(named, id);
 
         var dishes = new HashSet<int>();
 
@@ -143,15 +142,17 @@ public sealed class CatalogBuild
         foreach (var (id, item) in named) items[id] = (item.Name, icons.Resolve(item.IconName));
 
         var drinks = new List<Drink>();
+        var recipeDrinks = new List<Drink>();
 
-        for (var tier = 0; tier < drinkIds.Count; tier++)
+        for (var i = 0; i < drinkIds.Count; i++)
         {
-            var item = items[drinkIds[tier]];
+            var item = items[drinkIds[i]];
+            var drink = new Drink(i < tiers ? i : -1, drinkIds[i], item.Name, item.Icon, descriptions[i], uses[i], asks[i]);
 
-            drinks.Add(new Drink(tier, drinkIds[tier], item.Name, item.Icon, descriptions[tier], uses[tier], asks[tier]));
+            (i < tiers ? drinks : recipeDrinks).Add(drink);
         }
 
-        Result = new Catalog(ingredients, drinks, items);
+        Result = new Catalog(ingredients, drinks, items, recipeDrinks);
 
         yield return true;
     }

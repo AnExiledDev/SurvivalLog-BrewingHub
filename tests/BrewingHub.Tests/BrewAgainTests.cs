@@ -16,28 +16,33 @@ public class BrewAgainTests
         Stock = { S(1, Berry, 20, hours: 30), S(2, Berry, 10, owner: Chest, hours: 5), S(3, Potato, 5) },
     };
 
+    /// <summary>Craft Beer from potatoes alone.</summary>
+    private static readonly Rules WithCraftBeer = Rules.Shipped with
+    {
+        Recipes = new[] { new BrewRecipe(CraftBeer, new HashSet<int> { Potato }, new HashSet<int>(), false, 40, 9, 24, 0.2, 72) },
+    };
+
     private static Barrel BarrelOf(FakeGame game) => game.A.ToBarrel();
 
     [Fact]
-    public void Collect_and_brew_again_on_a_barrel_of_craft_beer_filled_by_hand_collects_it_and_says_why_nothing_started()
+    public void A_finished_barrel_of_craft_beer_is_collected_and_filled_with_its_recipe_food_again()
     {
         var game = Stocked();
-        var memory = new BrewAgain();
 
+        game.Rules = WithCraftBeer;
         game.A.Done(CraftBeer, 9);
 
-        var pressed = BrewRun.CollectAgain(game, BarrelA, memory, true, false, _ => null);
+        var pressed = BrewRun.CollectAgain(game, BarrelA, new BrewAgain(), true, false, _ => null);
 
-        Assert.Equal(new Pressed(true, "Collected 9 Craft Beer. " + Texts.NoRepeat.En), pressed);
-        Assert.Equal(BarrelState.Idle, game.A.State);
-        Assert.Empty(game.Started);
-        Assert.Empty(game.A.Contents);
+        Assert.Equal(new Pressed(true, "Collected 9 Craft Beer. Started a barrel of Craft Beer."), pressed);
+        Assert.Equal(new[] { BarrelA }, game.Started);
+        Assert.Equal(new[] { Potato }, game.A.Contents.Select(stack => stack.ItemId).Distinct());
     }
 
     [Fact]
-    public void A_strong_brew_from_before_does_not_come_back_after_the_player_brews_craft_beer_by_hand()
+    public void Craft_beer_with_none_of_its_food_left_is_collected_and_nothing_else_is_brewed()
     {
-        var game = Stocked();
+        var game = new FakeGame { Rules = WithCraftBeer, Stock = { S(1, Berry, 20, hours: 30) } };
         var memory = new BrewAgain();
 
         memory.Filled(BarrelA, 2);
@@ -45,26 +50,13 @@ public class BrewAgainTests
         memory.Saw(Book, BarrelOf(game));
         game.A.Done(CraftBeer, 9);
 
-        Assert.Equal(new Repeat.Recipe(), memory.Of(Book, BarrelOf(game)));
+        Assert.Equal(new Goal(CraftBeer), memory.Of(Book, BarrelOf(game)));
 
-        var pressed = BrewRun.CollectAgain(game, BarrelA, memory, true, false, _ => null);
+        BrewRun.CollectAgain(game, BarrelA, memory, true, false, _ => null);
 
-        Assert.Equal(new Pressed(true, "Collected 9 Craft Beer. " + Texts.NoRepeat.En), pressed);
         Assert.Empty(game.Started);
         Assert.Empty(game.A.Contents);
-        Assert.Equal(new Repeat.Unknown(), memory.Of(Book, BarrelOf(game)));
-    }
-
-    [Fact]
-    public void A_finished_craft_beer_barrel_the_mod_never_saw_brewing_is_still_not_brewed_again()
-    {
-        var game = Stocked();
-        var memory = new BrewAgain();
-
-        memory.Filled(BarrelA, 2);
-        game.A.Done(CraftBeer, 9);
-
-        Assert.Equal(new Repeat.Recipe(), memory.Of(Book, BarrelOf(game)));
+        Assert.Equal(new Goal(CraftBeer), memory.Of(Book, BarrelOf(game)));
     }
 
     [Fact]
@@ -89,7 +81,7 @@ public class BrewAgainTests
 
         memory.Filled(BarrelA, 1);
 
-        Assert.Equal(new Repeat.Strength(1), memory.Of(Book, BarrelOf(game)));
+        Assert.Equal(new Goal(1), memory.Of(Book, BarrelOf(game)));
         Assert.Equal(new Pressed(false, Texts.NotDone.En), BrewRun.CollectAgain(game, BarrelA, new BrewAgain(), true, false, _ => null));
     }
 
@@ -105,6 +97,6 @@ public class BrewAgainTests
         memory.Saw(noDrinks, BarrelOf(game));
         game.A.State = BarrelState.Idle;
 
-        Assert.Equal(new Repeat.Strength(2), memory.Of(Book, BarrelOf(game)));
+        Assert.Equal(new Goal(2), memory.Of(Book, BarrelOf(game)));
     }
 }

@@ -143,7 +143,10 @@ internal sealed class BrewSession
                 else _keyboard.Release();
                 break;
             case PageCommand.Load load:
-                Press($"load {load.Tier}", () => LoadOpen(load.Tier));
+                Press($"load {load.Goal.Number}", () => LoadOpen(load.Goal));
+                break;
+            case PageCommand.Brew brew:
+                Press($"brew {brew.FurnitureId} {brew.Goal.Number}", () => FillAndStart(brew.FurnitureId, brew.Goal));
                 break;
             case PageCommand.Add add:
                 Press($"add {add.ItemId}", () => BrewRun.Add(_game, add.ItemId, _isSpoilingFirst, IsChinese));
@@ -168,14 +171,23 @@ internal sealed class BrewSession
         }
     }
 
-    private Pressed LoadOpen(int tier)
+    private Pressed LoadOpen(Goal goal)
     {
         if (_game.Read() is not BrewRead.Ready { Cellar: var cellar }) return new Pressed(false, Texts.NoGame.Pick(IsChinese));
         if (cellar.OpenId is not { } id) return new Pressed(false, Texts.NoBarrel.Pick(IsChinese));
 
-        var pressed = BrewRun.Load(_game, id, tier, _isSpoilingFirst, IsChinese);
+        var pressed = BrewRun.Load(_game, id, goal, _isSpoilingFirst, IsChinese);
 
-        if (pressed.IsDone) _repeat.Filled(id, tier);
+        if (pressed.IsDone) _repeat.Filled(id, goal);
+
+        return pressed;
+    }
+
+    private Pressed FillAndStart(long furnitureId, Goal goal)
+    {
+        var pressed = BrewRun.LoadAndStart(_game, furnitureId, goal, _isSpoilingFirst, IsChinese);
+
+        if (pressed.IsDone) _repeat.Filled(furnitureId, goal);
 
         return pressed;
     }
@@ -202,10 +214,7 @@ internal sealed class BrewSession
 
         _repeat.Saw(cellar.Catalog, barrel);
 
-        var said = (isOn ? Texts.AgainOn : Texts.AgainOff).Say(IsChinese, barrel.Name);
-        var isRecipe = isOn && _repeat.Of(cellar.Catalog, barrel) is Repeat.Recipe;
-
-        return new Pressed(true, isRecipe ? said + " " + Texts.NoRepeat.Pick(IsChinese) : said);
+        return new Pressed(true, (isOn ? Texts.AgainOn : Texts.AgainOff).Say(IsChinese, barrel.Name));
     }
 
     /// <summary>Called on the main thread when a load or a trip gives the barrels new ids, so each switch stays on its barrel.</summary>
@@ -288,14 +297,9 @@ internal sealed class BrewSession
         var stored = StoreBottles(before);
 
         if (stored != null) Tell(stored, false);
-        if (!_again.Contains(before.FurnitureId)) return stored != null;
+        if (!_again.Contains(before.FurnitureId) || _repeat.Of(catalog, before) is not { } goal) return stored != null;
 
-        var repeat = _repeat.Of(catalog, before);
-
-        if (repeat is Repeat.Recipe) Tell(Texts.BrewAgainStarted.Say(IsChinese, before.Name, Texts.NoRepeat.Pick(IsChinese)), true);
-        if (repeat is not Repeat.Strength { Tier: var tier }) return stored != null;
-
-        var pressed = BrewRun.LoadAndStart(_game, before.FurnitureId, tier, _isSpoilingFirst, IsChinese);
+        var pressed = BrewRun.LoadAndStart(_game, before.FurnitureId, goal, _isSpoilingFirst, IsChinese);
 
         _log($"brew again {before.FurnitureId}: {(pressed.IsDone ? "done" : "refused")} -> {pressed.Message}");
         Tell(Texts.BrewAgainStarted.Say(IsChinese, before.Name, pressed.Message), !pressed.IsDone);

@@ -140,11 +140,6 @@
       "zh": "{0}取出后会再酿一桶。",
       "text": "{0}：回収するともう一度醸造します。"
     },
-    "BrewingHub.Texts.NoRepeat": {
-      "en": "Brew again only repeats Poor, Average and Strong drinks.",
-      "zh": "再酿一桶只会酿劣质、普通和烈性这三种酒。",
-      "text": "もう一度醸造できるのは「低品質」「普通」「強い」の酒だけです。"
-    },
     "BrewingHub.Texts.AgainOff": {
       "en": "{0} will not brew again when collected.",
       "zh": "{0}取出后不会再酿。",
@@ -184,16 +179,6 @@
       "en": "Brewing Barrel",
       "zh": "酿酒桶",
       "text": "醸造樽"
-    },
-    "BrewingHub.Texts.Page.tabNow": {
-      "en": "Brew now",
-      "zh": "现在能酿",
-      "text": "今すぐ醸造"
-    },
-    "BrewingHub.Texts.Page.tabRecipes": {
-      "en": "Recipes",
-      "zh": "酒谱",
-      "text": "レシピ"
     },
     "BrewingHub.Texts.Page.tabIngs": {
       "en": "Ingredients",
@@ -265,16 +250,6 @@
       "zh": "{0} 饱腹装不满一瓶",
       "text": "満腹度が{0}余り"
     },
-    "BrewingHub.Texts.Page.moreFills": {
-      "en": "add {0} more for bottle {1}",
-      "zh": "再加 {0} 可装满第 {1} 瓶",
-      "text": "あと{0}で{1}本目"
-    },
-    "BrewingHub.Texts.Page.full": {
-      "en": "the barrel is full at {0} bottles",
-      "zh": "酿酒桶最多 {0} 瓶，已满",
-      "text": "樽は{0}本で満杯"
-    },
     "BrewingHub.Texts.Page.tooLittle": {
       "en": "needs {0} satiety to start",
       "zh": "至少需要 {0} 饱腹才能开始",
@@ -329,11 +304,6 @@
       "en": "Empty to bag",
       "zh": "全部取回背包",
       "text": "すべてバッグへ"
-    },
-    "BrewingHub.Texts.Page.nowNote": {
-      "en": "The best barrel of each drink you can make from your bag and every storage. Each one makes the most bottles from the fewest foods, with as little waste as possible.",
-      "zh": "用背包和所有储物能酿出的每种酒的最佳一桶。每一桶都用最少的食材装出最多的瓶数，尽量不浪费。",
-      "text": "バッグとすべての収納にある食材で作れる、酒ごとの最高の1樽です。できるだけ少ない食材で最も多くの瓶を作り、無駄もできるだけ抑えます。"
     },
     "BrewingHub.Texts.Page.spoilFirst": {
       "en": "If two foods make an equally good barrel, the one closer to spoiling goes in.",
@@ -395,11 +365,6 @@
       "zh": "可用于",
       "text": "使い道"
     },
-    "BrewingHub.Texts.Page.talents": {
-      "en": "With your talents",
-      "zh": "计入天赋后",
-      "text": "才能込みの値"
-    },
     "BrewingHub.Texts.Page.speedCut": {
       "en": "Brewing time -{0}%",
       "zh": "酿酒所需时间缩短{0}%",
@@ -435,26 +400,6 @@
       "zh": "食材",
       "text": "食材"
     },
-    "BrewingHub.Texts.Page.colSat": {
-      "en": "Sat",
-      "zh": "饱腹",
-      "text": "満腹"
-    },
-    "BrewingHub.Texts.Page.colMood": {
-      "en": "Mor",
-      "zh": "心态",
-      "text": "士気"
-    },
-    "BrewingHub.Texts.Page.colQual": {
-      "en": "Qual",
-      "zh": "品质",
-      "text": "品質"
-    },
-    "BrewingHub.Texts.Page.colPer": {
-      "en": "/btl",
-      "zh": "每瓶",
-      "text": "/本"
-    },
     "BrewingHub.Texts.Page.colTo": {
       "en": "to {0}",
       "zh": "到{0}",
@@ -470,20 +415,10 @@
       "zh": "共 {1} 种食材，显示 {0} 种。点击一行可放一份进桶。",
       "text": "食材{1}種類中{0}種類。行をクリックすると樽に1つ入れます。"
     },
-    "BrewingHub.Texts.Page.barrelsNote": {
-      "en": "Every brewing barrel in your base.",
-      "zh": "基地里的所有酿酒桶。",
-      "text": "拠点にあるすべての醸造樽です。"
-    },
     "BrewingHub.Texts.Page.emptyBarrel": {
       "en": "Empty",
       "zh": "空",
       "text": "空"
-    },
-    "BrewingHub.Texts.Page.nothing": {
-      "en": "Nothing brewing",
-      "zh": "没有在酿",
-      "text": "醸造していません"
     },
     "BrewingHub.Texts.Page.hoursLeft": {
       "en": "{0} left",
@@ -525,15 +460,95 @@
       "zh": "、",
       "text": "、"
     },
-    "BrewingHub.Texts.Page.clause": {
-      "en": "{0}, {1}",
-      "zh": "{0}，{1}",
-      "text": "{0}、{1}"
+    "BrewingHub.Texts.Page.moreFills": {
+      "en": "Add {0} more for bottle {1}",
+      "zh": "再加 {0} 可装满第 {1} 瓶",
+      "text": "あと{0}で{1}本目"
     },
-    "BrewingHub.Texts.Page.twoSentences": {
-      "en": "{0} {1}",
-      "zh": "{0}{1}",
-      "text": "{0}{1}"
+    "BrewingHub.Texts.Page.full": {
+      "en": "The barrel is full at {0} bottles",
+      "zh": "酿酒桶最多 {0} 瓶，已满",
+      "text": "樽は{0}本で満杯"
+    },
+    "BrewingHub.Texts.Page.colPer": {
+      "en": "Per bottle",
+      "zh": "每瓶",
+      "text": "1本あたり"
+    },
+    "BrewingHub.Texts.Page.loadStart": {
+      "en": "Load and start",
+      "zh": "放入并开始",
+      "text": "セットして開始"
+    },
+    "BrewingHub.Texts.Page.goesIn": {
+      "en": "What goes in",
+      "zh": "放入的食材",
+      "text": "入れる食材"
+    },
+    "BrewingHub.Texts.Page.recipeFoods": {
+      "en": "Foods it can take",
+      "zh": "可用的食材",
+      "text": "使える食材"
+    },
+    "BrewingHub.Texts.Page.recipeRule": {
+      "en": "Only these foods go in. Each bottle takes {0} satiety, and a barrel holds up to {1} bottles.",
+      "zh": "只能放入这些食材。每瓶需要 {0} 饱腹，一桶最多 {1} 瓶。",
+      "text": "入れられるのはこれらの食材だけです。1本につき満腹度が{0}必要で、1樽で最大{1}本作れます。"
+    },
+    "BrewingHub.Texts.Page.takesTime": {
+      "en": "ready in {0}",
+      "zh": "{0}后酿好",
+      "text": "{0}で完成"
+    },
+    "BrewingHub.Texts.Page.owned": {
+      "en": "you have {0}",
+      "zh": "你有 {0} 瓶",
+      "text": "所持{0}本"
+    },
+    "BrewingHub.Texts.Page.perN": {
+      "en": "{0} per bottle",
+      "zh": "每瓶 {0} 个",
+      "text": "1本につき{0}個"
+    },
+    "BrewingHub.Texts.Page.haveN": {
+      "en": "have {0}",
+      "zh": "已有 {0}",
+      "text": "所持 {0}"
+    },
+    "BrewingHub.Texts.Page.withThese": {
+      "en": "with {0}",
+      "zh": "搭配{0}",
+      "text": "{0}と一緒に"
+    },
+    "BrewingHub.Texts.Page.soon": {
+      "en": "spoils soon",
+      "zh": "快变质了",
+      "text": "もうすぐ傷む"
+    },
+    "BrewingHub.Texts.Page.spoilsIn": {
+      "en": "spoils in {0}",
+      "zh": "{0}后变质",
+      "text": "あと{0}で傷む"
+    },
+    "BrewingHub.Texts.Page.better": {
+      "en": "What would make it better",
+      "zh": "这样能酿得更好",
+      "text": "もっと良くするには"
+    },
+    "BrewingHub.Texts.Page.nReady": {
+      "en": "{0} ready",
+      "zh": "{0} 桶已酿好",
+      "text": "{0}樽 完了"
+    },
+    "BrewingHub.Texts.Page.brewHere": {
+      "en": "Brew",
+      "zh": "酿造",
+      "text": "醸造"
+    },
+    "BrewingHub.Texts.Page.againShort": {
+      "en": "Brew again",
+      "zh": "再酿一桶",
+      "text": "もう一度醸造"
     },
     "BrewingHub.Texts.PageCounts.bottles.One": {
       "en": "{0} bottle",
@@ -546,19 +561,6 @@
       "text": "{0}本",
       "counts": {
         "other": "{0}本"
-      }
-    },
-    "BrewingHub.Texts.PageCounts.canMake.One": {
-      "en": "can make {0} bottle",
-      "zh": "能酿 {0} 瓶",
-      "text": "{0}本作れる"
-    },
-    "BrewingHub.Texts.PageCounts.canMake.Many": {
-      "en": "can make {0} bottles",
-      "zh": "能酿 {0} 瓶",
-      "text": "{0}本作れる",
-      "counts": {
-        "other": "{0}本作れる"
       }
     },
     "BrewingHub.Texts.PageCounts.asks.One": {

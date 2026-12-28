@@ -21,14 +21,17 @@ public static class BrewView
 {
     private const int UrgentHours = 24;
 
+    /// <summary>How far ahead the ingredient list says when a food spoils.</summary>
+    private const int SoonHours = 72;
+
     private static readonly string Hidden = Json.Object(json => json.WriteBoolean("show", false));
 
     public static string NoState() => Hidden;
 
     /// <summary>
     /// The open barrel: the rules, what is in it and what it brews, the best barrel of each drink from the food in
-    /// reach, the nudges, how much of each food is in reach, how many of each it takes to reach the next drink, and
-    /// every barrel in the base.
+    /// reach, the brew recipes with theirs, the nudges, how much of each food is in reach and when it spoils, how many of
+    /// each it takes to reach the next drink, how many bottles the player has, and every barrel in the base.
     /// </summary>
     public static string State(Cellar cellar, BrewExtras extras) => Json.Object(json =>
     {
@@ -72,6 +75,23 @@ public static class BrewView
         for (var tier = 0; tier < 3; tier++) WritePlan(json, Planner.For(rules, pool, tier, extras.IsSpoilingFirst, cellar.CanSplit));
 
         json.WriteEndArray();
+        json.WriteStartArray("recipes");
+
+        foreach (var recipe in rules.Recipes ?? Array.Empty<BrewRecipe>())
+        {
+            json.WriteStartObject();
+            json.WriteNumber("id", recipe.ProductId);
+            json.WriteNumber("per", Round(recipe.PerBottle));
+            json.WriteNumber("max", recipe.MaxBottles);
+            json.WriteBoolean("both", recipe.RequireBoth);
+            WriteIds(json, "foods", recipe.GroupA);
+            WriteIds(json, "with", recipe.GroupB);
+            json.WritePropertyName("plan");
+            WritePlan(json, Planner.For(rules, pool, recipe.ProductId, extras.IsSpoilingFirst, cellar.CanSplit));
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
         json.WriteStartArray("nudges");
 
         if (open is { State: BarrelState.Idle, IsLocked: false })
@@ -80,11 +100,7 @@ public static class BrewView
         }
 
         json.WriteEndArray();
-        json.WriteStartObject("have");
-
-        foreach (var group in cellar.Stock.Where(stack => !stack.IsSpoiled).GroupBy(stack => stack.ItemId)) json.WriteNumber(Id(group.Key), group.Sum(stack => stack.Count));
-
-        json.WriteEndObject();
+        WriteStock(json, cellar);
         WriteReach(json, cellar.Catalog, rules, mix, brew);
         json.WriteStartArray("barrels");
 
@@ -107,13 +123,33 @@ public static class BrewView
             json.WriteNumber("sat", Round(ingredient.Sat));
             json.WriteNumber("mood", Round(ingredient.Mood));
             json.WriteBoolean("dish", ingredient.IsDish);
+
+            if (ingredient.LifeHours is { } life) json.WriteNumber("life", Math.Round(life));
+
             json.WriteEndObject();
         }
 
         json.WriteEndArray();
-        json.WriteStartArray("drinks");
+        WriteDrinks(json, "drinks", catalog.Drinks);
+        WriteDrinks(json, "recipeDrinks", catalog.RecipeDrinks ?? Array.Empty<Drink>());
+        json.WriteStartObject("items");
 
-        foreach (var drink in catalog.Drinks)
+        foreach (var (id, item) in catalog.Items)
+        {
+            json.WriteStartObject(Id(id));
+            json.WriteString("name", item.Name);
+            WriteIcon(json, item.Icon);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndObject();
+    });
+
+    private static void WriteDrinks(Utf8JsonWriter json, string name, IReadOnlyList<Drink> drinks)
+    {
+        json.WriteStartArray(name);
+
+        foreach (var drink in drinks)
         {
             json.WriteStartObject();
             json.WriteNumber("tier", drink.Tier);
@@ -141,18 +177,48 @@ public static class BrewView
         }
 
         json.WriteEndArray();
-        json.WriteStartObject("items");
+    }
 
-        foreach (var (id, item) in catalog.Items)
+    private static void WriteIds(Utf8JsonWriter json, string name, IEnumerable<int> ids)
+    {
+        json.WriteStartArray(name);
+
+        foreach (var id in ids) json.WriteNumberValue(id);
+
+        json.WriteEndArray();
+    }
+
+    /// <summary>How many of each food are in reach, the hours the soonest of them has left when that is not long, and the bottles the player has.</summary>
+    private static void WriteStock(Utf8JsonWriter json, Cellar cellar)
+    {
+        var have = new Dictionary<int, int>();
+        var left = new Dictionary<int, double>();
+
+        foreach (var stack in cellar.Stock)
         {
-            json.WriteStartObject(Id(id));
-            json.WriteString("name", item.Name);
-            WriteIcon(json, item.Icon);
-            json.WriteEndObject();
+            if (stack.IsSpoiled) continue;
+
+            have[stack.ItemId] = have.GetValueOrDefault(stack.ItemId) + stack.Count;
+
+            if (stack.HoursLeft is { } hours and <= SoonHours && (!left.TryGetValue(stack.ItemId, out var soonest) || hours < soonest)) left[stack.ItemId] = hours;
         }
 
+        json.WriteStartObject("have");
+
+        foreach (var (id, count) in have) json.WriteNumber(Id(id), count);
+
         json.WriteEndObject();
-    });
+        json.WriteStartObject("left");
+
+        foreach (var (id, hours) in left) json.WriteNumber(Id(id), Math.Ceiling(hours));
+
+        json.WriteEndObject();
+        json.WriteStartObject("owned");
+
+        foreach (var (id, count) in cellar.Bottles ?? new Dictionary<int, int>()) json.WriteNumber(Id(id), count);
+
+        json.WriteEndObject();
+    }
 
     private static void WriteRules(Utf8JsonWriter json, Rules rules)
     {
@@ -195,7 +261,6 @@ public static class BrewView
         }
 
         json.WriteStartObject();
-        json.WriteNumber("tier", plan.Tier);
         json.WriteNumber("bottles", plan.Brew.Bottles);
         json.WriteNumber("q", Round(plan.Brew.Quality));
         json.WriteNumber("hours", plan.Brew.Hours);

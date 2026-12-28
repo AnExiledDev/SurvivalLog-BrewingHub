@@ -28,7 +28,7 @@ internal sealed class BrewPage
         _page = new WebPage(typeof(BrewPage).Assembly, ScriptResource, Global, PageCommand.Prefix + "noscript", log)
         {
             Words = Texts.Words.Script,
-            ToolkitScripts = new[] { WebPage.Text },
+            ToolkitScripts = new[] { WebPage.Text, WebPage.Look },
         };
     }
 

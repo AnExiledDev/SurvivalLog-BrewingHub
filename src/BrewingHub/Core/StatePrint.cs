@@ -25,6 +25,14 @@ public static class StatePrint
         print.Add(rules.SpeedCut);
         print.Add(rules.AgedRatio);
         print.Add(rules.Recipes?.Count ?? 0);
+
+        for (var i = 0; rules.Recipes != null && i < rules.Recipes.Count; i++)
+        {
+            print.Add(rules.Recipes[i].ProductId);
+            print.Add(rules.Recipes[i].PerBottle);
+            print.Add(rules.Recipes[i].MaxBottles);
+        }
+
         print.Add(cellar.CanSplit ? 1 : 0);
         print.Add(extras.IsSpoilingFirst ? 1 : 0);
         print.Add(cellar.OpenId ?? long.MinValue);
@@ -32,6 +40,17 @@ public static class StatePrint
         print.Add(cellar.OpenMix.Mood);
         print.Add(cellar.OpenMix.Count);
         AddStacks(ref print, cellar.Stock);
+        print.Add(cellar.Bottles?.Count ?? 0);
+
+        if (cellar.Bottles != null)
+        {
+            foreach (var (id, count) in cellar.Bottles)
+            {
+                print.Add(id);
+                print.Add(count);
+            }
+        }
+
         print.Add(cellar.Barrels.Count);
 
         for (var i = 0; i < cellar.Barrels.Count; i++)

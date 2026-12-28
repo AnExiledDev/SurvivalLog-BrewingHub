@@ -36,7 +36,6 @@ public static class Texts
     public static readonly Phrase Started = new("Started a barrel of {0}.", "已开始酿一桶{0}。");
     public static readonly Phrase Drink = new("drink", "酒");
     public static readonly Phrase AgainOn = new("{0} will brew again when collected.", "{0}取出后会再酿一桶。");
-    public static readonly Phrase NoRepeat = new("Brew again only repeats Poor, Average and Strong drinks.", "再酿一桶只会酿劣质、普通和烈性这三种酒。");
     public static readonly Phrase AgainOff = new("{0} will not brew again when collected.", "{0}取出后不会再酿。");
 
     public static readonly Phrase ToastSource = new("Brewing Hub", "酿酒中心");
@@ -51,9 +50,6 @@ public static class Texts
     /// <summary>The words page.js draws on the brewing screen with, by the key it looks them up by.</summary>
     public static readonly IReadOnlyList<(string Key, Phrase Phrase)> Page = new (string, Phrase)[]
     {
-        ("title", new("Brewing Hub", "酿酒中心")),
-        ("tabNow", new("Brew now", "现在能酿")),
-        ("tabRecipes", new("Recipes", "酒谱")),
         ("tabIngs", new("Ingredients", "食材")),
         ("tabBarrels", new("Barrels", "酿酒桶")),
         ("tier0", new("Poor", "劣质")),
@@ -68,8 +64,8 @@ public static class Texts
         ("makes", new("makes {0}", "酿成{0}")),
         ("over", new("over {0} satiety", "共 {0} 饱腹")),
         ("wasted", new("{0} satiety is left over", "{0} 饱腹装不满一瓶")),
-        ("moreFills", new("add {0} more for bottle {1}", "再加 {0} 可装满第 {1} 瓶")),
-        ("full", new("the barrel is full at {0} bottles", "酿酒桶最多 {0} 瓶，已满")),
+        ("moreFills", new("Add {0} more for bottle {1}", "再加 {0} 可装满第 {1} 瓶")),
+        ("full", new("The barrel is full at {0} bottles", "酿酒桶最多 {0} 瓶，已满")),
         ("tooLittle", new("needs {0} satiety to start", "至少需要 {0} 饱腹才能开始")),
         ("below", new("below {0}", "低于 {0}")),
         ("orMore", new("{0}+", "{0} 及以上")),
@@ -81,7 +77,6 @@ public static class Texts
         ("again", new("Collect and brew again", "取出并再酿一桶")),
         ("againWhen", new("Brew again when collected", "取出后再酿一桶")),
         ("empty", new("Empty to bag", "全部取回背包")),
-        ("nowNote", new("The best barrel of each drink you can make from your bag and every storage. Each one makes the most bottles from the fewest foods, with as little waste as possible.", "用背包和所有储物能酿出的每种酒的最佳一桶。每一桶都用最少的食材装出最多的瓶数，尽量不浪费。")),
         ("spoilFirst", new("If two foods make an equally good barrel, the one closer to spoiling goes in.", "两种食材酿出的一桶一样好时，优先放入快变质的那种。")),
         ("freshFirst", new("If two foods make an equally good barrel, the fresher one goes in.", "两种食材酿出的一桶一样好时，优先放入更新鲜的那种。")),
         ("noPlan", new("Not enough fresh food for this drink", "新鲜食材不够酿这种酒")),
@@ -94,7 +89,6 @@ public static class Texts
         ("noneNow", new("can't make any now", "现在酿不了")),
         ("goodFor", new("Best foods", "最适合的食材")),
         ("usedIn", new("Used in", "可用于")),
-        ("talents", new("With your talents", "计入天赋后")),
         ("speedCut", new("Brewing time -{0}%", "酿酒所需时间缩短{0}%")),
         ("perBottle", new("Satiety per bottle: {0}", "每瓶所需饱腹：{0}")),
         ("lines", new("The drink changes at quality {0} and {1}", "品质到 {0} 和 {1} 时换成更好的酒")),
@@ -102,17 +96,12 @@ public static class Texts
         ("rawOnly", new("Raw food", "生食材")),
         ("haveOnly", new("Have", "已有")),
         ("colIng", new("Ingredient", "食材")),
-        ("colSat", new("Sat", "饱腹")),
-        ("colMood", new("Mor", "心态")),
-        ("colQual", new("Qual", "品质")),
-        ("colPer", new("/btl", "每瓶")),
+        ("colPer", new("Per bottle", "每瓶")),
         ("colHave", new("Have", "已有")),
         ("colTo", new("to {0}", "到{0}")),
         ("colKeeps", new("stays {0}", "保持{0}")),
         ("ingsNote", new("{0} of {1} ingredients. Click a row to add one to the barrel.", "共 {1} 种食材，显示 {0} 种。点击一行可放一份进桶。")),
-        ("barrelsNote", new("Every brewing barrel in your base.", "基地里的所有酿酒桶。")),
         ("emptyBarrel", new("Empty", "空")),
-        ("nothing", new("Nothing brewing", "没有在酿")),
         ("hoursLeft", new("{0} left", "还剩 {0}")),
         ("ready", new("Ready", "已酿好")),
         ("collect", new("Collect", "取出")),
@@ -120,16 +109,30 @@ public static class Texts
         ("tipMorale", new("Morale {0}, quality {1}", "心态 {0}，品质 {1}")),
         ("tipAlone", new("On its own: {0}, {1} per bottle", "单独酿：{0}，每瓶 {1} 个")),
         ("startedWith", new("In the barrel: {0}", "桶中：{0}")),
+        ("loadStart", new("Load and start", "放入并开始")),
+        ("whyDone", CollectFirst),
+        ("whyBrewing", Busy),
+        ("goesIn", new("What goes in", "放入的食材")),
+        ("recipeFoods", new("Foods it can take", "可用的食材")),
+        ("recipeRule", new("Only these foods go in. Each bottle takes {0} satiety, and a barrel holds up to {1} bottles.", "只能放入这些食材。每瓶需要 {0} 饱腹，一桶最多 {1} 瓶。")),
+        ("takesTime", new("ready in {0}", "{0}后酿好")),
+        ("owned", new("you have {0}", "你有 {0} 瓶")),
+        ("perN", new("{0} per bottle", "每瓶 {0} 个")),
+        ("haveN", new("have {0}", "已有 {0}")),
+        ("withThese", new("with {0}", "搭配{0}")),
+        ("soon", new("spoils soon", "快变质了")),
+        ("spoilsIn", new("spoils in {0}", "{0}后变质")),
+        ("better", new("What would make it better", "这样能酿得更好")),
+        ("nReady", new("{0} ready", "{0} 桶已酿好")),
+        ("brewHere", new("Brew", "酿造")),
+        ("againShort", new("Brew again", "再酿一桶")),
         ("listComma", JoinTexts.ListComma),
-        ("clause", new("{0}, {1}", "{0}，{1}")),
-        ("twoSentences", JoinTexts.TwoSentences),
     };
 
     /// <summary>Lines page.js shows with a count, by name. The count is {0}.</summary>
     public static readonly IReadOnlyList<(string Name, Counted Counted)> PageCounts = new (string, Counted)[]
     {
         ("bottles", new(new("{0} bottle", "{0} 瓶"), new("{0} bottles", "{0} 瓶"))),
-        ("canMake", new(new("can make {0} bottle", "能酿 {0} 瓶"), new("can make {0} bottles", "能酿 {0} 瓶"))),
         ("asks", new(new("Asked for in {0} relief request", "{0} 个救济委托需要它"), new("Asked for in {0} relief requests", "{0} 个救济委托需要它"))),
     };
 
