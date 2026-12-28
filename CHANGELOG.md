@@ -8,6 +8,7 @@
 - Every barrel in your base shows along the bottom. You can fill and start an empty one from there without walking to it.
 - The screen now shows how many bottles of each drink you have, and when a food spoils if that is within three days.
 - Needs Exiled's Toolkit 0.51.0 or later.
+- Made for Survival Log 1.3.25706.
 
 ## 0.3.13
 
