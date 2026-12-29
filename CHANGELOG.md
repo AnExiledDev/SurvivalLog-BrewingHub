@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- "You have" on a drink now counts only the bottles in your bag and home storages. It used to include bottles sitting in a mixing station or the neighbor's basket too.
+
 ## 0.4.0
 
 - New brewing screen, in the same style as Cooking Hub and Crafting Hub. Every drink is a card with how many bottles your food makes. Pick one to see what goes in, where it comes from, how long it takes and what the drink is for.

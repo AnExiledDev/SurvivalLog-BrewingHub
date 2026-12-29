@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using BrewingHub.Core;
@@ -40,8 +41,7 @@ internal sealed class GameBrewing : IBrewGame
     private readonly Dictionary<int, Row> _rows = new();
     private readonly List<long> _barrelIds = new();
     private readonly List<Core.Stack> _storageStock = new();
-    private readonly HashSet<int> _drinkIds = new();
-    private Dictionary<int, int> _bottles = new();
+    private readonly BottleCount _bottles = new();
     private readonly Func<bool> _isSliceSpent;
 
     private Task<(IconIndex Icons, string Note)>? _iconScan;
@@ -389,7 +389,7 @@ internal sealed class GameBrewing : IBrewGame
 
         var openMix = open == null ? Mix.None : Preview(open) with { Items = ItemCounts.Of(openBarrel?.Contents ?? Array.Empty<Core.Stack>()) };
 
-        return new BrewRead.Ready(new Cellar(roleId, rules, catalog, stock, barrels, open == null ? null : openId, openMix, StackingUnits.IsPresent, _bottles));
+        return new BrewRead.Ready(new Cellar(roleId, rules, catalog, stock, barrels, open == null ? null : openId, openMix, StackingUnits.IsPresent, _bottles.Counts));
     }
 
     /// <summary>
@@ -448,7 +448,7 @@ internal sealed class GameBrewing : IBrewGame
         _places = null;
         _rules = null;
         _drinksFrom = null;
-        _bottles = new Dictionary<int, int>();
+        _bottles.Reset();
     }
 
     /// <summary>
@@ -563,7 +563,7 @@ internal sealed class GameBrewing : IBrewGame
 
         places.ForgetSetApart();
         _storageStock.Clear();
-        _bottles = new Dictionary<int, int>();
+        _bottles.Reset();
 
         for (var i = 0; available != null && i < available.Count; i++)
         {
@@ -571,11 +571,12 @@ internal sealed class GameBrewing : IBrewGame
 
             var ownerId = item._ownerId;
             var isBag = ownerId == roleId;
+            var isSetApart = !isBag && places.IsSetApartOrBarrel(ownerId);
 
-            CountBottles(item);
+            _bottles.Add(item._ItemConfigId_k__BackingField, item._ItemCount_k__BackingField, isSetApart);
 
             if (!IsBrewable(item, config)) continue;
-            if (!isBag && places.IsSetApartOrBarrel(ownerId)) continue;
+            if (isSetApart) continue;
             if (item.Locked) continue;
             if (StackOf(item, config, hour, places.Name(ownerId)) is not { } stack) continue;
 
@@ -593,17 +594,7 @@ internal sealed class GameBrewing : IBrewGame
         if (ReferenceEquals(catalog, _drinksFrom)) return;
 
         _drinksFrom = catalog;
-        _drinkIds.Clear();
-
-        foreach (var drink in catalog.Drinks) _drinkIds.Add(drink.ItemId);
-        foreach (var drink in catalog.RecipeDrinks ?? Array.Empty<Drink>()) _drinkIds.Add(drink.ItemId);
-    }
-
-    private void CountBottles(ItemData item)
-    {
-        var id = item._ItemConfigId_k__BackingField;
-
-        if (_drinkIds.Contains(id)) _bottles[id] = _bottles.GetValueOrDefault(id) + item._ItemCount_k__BackingField;
+        _bottles.Learn(catalog.Drinks.Concat(catalog.RecipeDrinks ?? Array.Empty<Drink>()).Select(drink => drink.ItemId));
     }
 
     /// <summary>The brewable food in the bag as it is now, less what the player locked; the game lists the bag before the storages, so the storages follow it.</summary>
