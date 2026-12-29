@@ -2,7 +2,7 @@
 
 ## 0.4.1
 
-- "You have" on a drink now counts only the bottles in your bag and home storages. It used to include bottles sitting in a mixing station or the neighbor's basket too.
+- "You have" on a drink now counts only the bottles in your bag and home storages. It used to include bottles sitting in a Bartending Station or the neighbor's basket too.
 
 ## 0.4.0
 

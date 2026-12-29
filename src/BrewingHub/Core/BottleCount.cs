@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace BrewingHub.Core;
 
 /// <summary>
-/// How many bottles of each drink the player has, in the bag and the home storages. A bottle in a mixing station, the
+/// How many bottles of each drink the player has, in the bag and the home storages. A bottle in a Bartending Station, the
 /// neighbor's basket or another machine is already spoken for, so it isn't counted.
 /// </summary>
 public sealed class BottleCount
