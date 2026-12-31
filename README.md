@@ -50,7 +50,7 @@ Built against BepInEx `6.0.0-be.788`.
 
 Check `BepInEx\LogOutput.log` for `===== Brewing Hub 0.4.0 started`. A line starting with `could not` means part of the mod does not work on this game version.
 
-The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian, French or Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Known issues
 

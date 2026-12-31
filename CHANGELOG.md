@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.
+
 ## 0.4.1
 
 - "You have" on a drink now counts only the bottles in your bag and home storages. It used to include bottles sitting in a Bartending Station or the neighbor's basket too.

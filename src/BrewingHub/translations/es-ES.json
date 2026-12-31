@@ -1,0 +1,612 @@
+{
+  "format": 1,
+  "language": "es-ES",
+  "name": "Español",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "BrewingHub.Texts.NoGame": {
+      "en": "Load a game first.",
+      "zh": "请先载入游戏。",
+      "text": "Primero carga una partida."
+    },
+    "BrewingHub.Texts.NotReady": {
+      "en": "Can't brew right now: {0}.",
+      "zh": "现在无法酿酒：{0}。",
+      "text": "Ahora no se puede fermentar: {0}."
+    },
+    "BrewingHub.Texts.Away": {
+      "en": "you are not at home",
+      "zh": "你不在家中",
+      "text": "no estás en casa"
+    },
+    "BrewingHub.Texts.ReadFailed": {
+      "en": "your food could not be read, see BepInEx/LogOutput.log",
+      "zh": "无法读取食材，详见 BepInEx/LogOutput.log",
+      "text": "no se pudo leer tu comida, mira BepInEx/LogOutput.log"
+    },
+    "BrewingHub.Texts.Failed": {
+      "en": "Brewing Hub failed, see BepInEx/LogOutput.log.",
+      "zh": "Brewing Hub 出错，详见 BepInEx/LogOutput.log。",
+      "text": "Brewing Hub ha fallado, mira BepInEx/LogOutput.log."
+    },
+    "BrewingHub.Texts.NoBarrel": {
+      "en": "Open a brewing barrel first.",
+      "zh": "请先打开酿酒桶。",
+      "text": "Primero abre un barril de fermentación."
+    },
+    "BrewingHub.Texts.Busy": {
+      "en": "This barrel is brewing.",
+      "zh": "这个酿酒桶正在酿造。",
+      "text": "Este barril está fermentando."
+    },
+    "BrewingHub.Texts.CollectFirst": {
+      "en": "Collect the bottles first.",
+      "zh": "请先取出酒瓶。",
+      "text": "Primero recoge las botellas."
+    },
+    "BrewingHub.Texts.NotDone": {
+      "en": "This barrel has nothing ready.",
+      "zh": "这个酿酒桶还没有酿好。",
+      "text": "Este barril no tiene nada listo."
+    },
+    "BrewingHub.Texts.NotEnough": {
+      "en": "Not enough fresh food for a barrel of {0}.",
+      "zh": "新鲜食材不够酿一桶{0}。",
+      "text": "No hay suficiente comida fresca para un barril de {0}."
+    },
+    "BrewingHub.Texts.EmptyRefused": {
+      "en": "The food in the barrel could not go back to your bag, so nothing was loaded.",
+      "zh": "桶里的食材放不回背包，所以没有放入新食材。",
+      "text": "La comida del barril no pudo volver a tu mochila, así que no se ha metido nada."
+    },
+    "BrewingHub.Texts.Filled": {
+      "en": "The barrel is filled for {0}.",
+      "zh": "已为{0}装好酿酒桶。",
+      "text": "El barril está lleno para hacer {0}."
+    },
+    "BrewingHub.Texts.Overfilled": {
+      "en": "Moved {0} instead of the planned {1}. Check the barrel before you start it.",
+      "zh": "放入了 {0} 份，计划是 {1} 份。开酿前请检查酿酒桶。",
+      "text": "Se han movido {0} en lugar de los {1} previstos. Revisa el barril antes de iniciarlo."
+    },
+    "BrewingHub.Texts.MovedSome": {
+      "en": "Moved {0} of {1}. The game would not take the rest.",
+      "zh": "已放入 {0}/{1} 份，其余被游戏拒绝。",
+      "text": "Se han movido {0} de {1}. El juego no aceptó el resto."
+    },
+    "BrewingHub.Texts.NoneLeft": {
+      "en": "No fresh {0} left.",
+      "zh": "没有新鲜的{0}了。",
+      "text": "No queda nada fresco de {0}."
+    },
+    "BrewingHub.Texts.MoveRefused": {
+      "en": "The game would not move that item.",
+      "zh": "游戏拒绝了这次移动。",
+      "text": "El juego no quiso mover ese objeto."
+    },
+    "BrewingHub.Texts.Added": {
+      "en": "Added {0} from {1}.",
+      "zh": "已从{1}加入{0}。",
+      "text": "Añadido desde {1}: {0}."
+    },
+    "BrewingHub.Texts.NotInBarrel": {
+      "en": "No {0} in the barrel.",
+      "zh": "桶里没有{0}。",
+      "text": "No hay {0} en el barril."
+    },
+    "BrewingHub.Texts.Removed": {
+      "en": "Put {0} back in your bag.",
+      "zh": "已把{0}取回背包。",
+      "text": "Devuelto a tu mochila: {0}."
+    },
+    "BrewingHub.Texts.AlreadyEmpty": {
+      "en": "The barrel is empty.",
+      "zh": "酿酒桶是空的。",
+      "text": "El barril está vacío."
+    },
+    "BrewingHub.Texts.Emptied": {
+      "en": "Moved everything in the barrel to your bag.",
+      "zh": "已把桶里的食材全部取回背包。",
+      "text": "Todo lo que había en el barril ha pasado a tu mochila."
+    },
+    "BrewingHub.Texts.CollectRefused": {
+      "en": "The game did not give you any bottles.",
+      "zh": "游戏没有给出酒瓶。",
+      "text": "El juego no te dio ninguna botella."
+    },
+    "BrewingHub.Texts.Collected": {
+      "en": "Collected {0} {1}.",
+      "zh": "已取出 {0} 瓶{1}。",
+      "text": "Recogido: {0} {1}."
+    },
+    "BrewingHub.Texts.NotStarted": {
+      "en": "The barrel is filled but did not start. Start it by hand.",
+      "zh": "已装好酿酒桶，但没有开始酿造。请手动开始。",
+      "text": "El barril está lleno, pero no se inició. Inícialo a mano."
+    },
+    "BrewingHub.Texts.Started": {
+      "en": "Started a barrel of {0}.",
+      "zh": "已开始酿一桶{0}。",
+      "text": "Iniciado un barril de {0}."
+    },
+    "BrewingHub.Texts.Drink": {
+      "en": "drink",
+      "zh": "酒",
+      "text": "bebida"
+    },
+    "BrewingHub.Texts.AgainOn": {
+      "en": "{0} will brew again when collected.",
+      "zh": "{0}取出后会再酿一桶。",
+      "text": "{0} volverá a fermentar al recogerlo."
+    },
+    "BrewingHub.Texts.AgainOff": {
+      "en": "{0} will not brew again when collected.",
+      "zh": "{0}取出后不会再酿。",
+      "text": "{0} no volverá a fermentar al recogerlo."
+    },
+    "BrewingHub.Texts.ToastSource": {
+      "en": "Brewing Hub",
+      "zh": "酿酒中心",
+      "text": "Brewing Hub"
+    },
+    "BrewingHub.Texts.BarrelReady": {
+      "en": "{0} is ready: {1} {2}.",
+      "zh": "{0}已酿好：{1} 瓶{2}。",
+      "text": "{0} ha terminado: {1} {2}."
+    },
+    "BrewingHub.Texts.BrewAgainStarted": {
+      "en": "{0}: {1}",
+      "zh": "{0}：{1}",
+      "text": "{0}: {1}"
+    },
+    "BrewingHub.Texts.BottlesStored": {
+      "en": "Put {0} {1} away in {2}.",
+      "zh": "已把 {0} 瓶{1}放进{2}。",
+      "text": "Guardado en {2}: {0} {1}."
+    },
+    "BrewingHub.Texts.Bag": {
+      "en": "Bag",
+      "zh": "背包",
+      "text": "Mochila"
+    },
+    "BrewingHub.Texts.Storage": {
+      "en": "Storage",
+      "zh": "储物",
+      "text": "Almacenamiento"
+    },
+    "BrewingHub.Texts.Barrel": {
+      "en": "Brewing Barrel",
+      "zh": "酿酒桶",
+      "text": "Barril de fermentación"
+    },
+    "BrewingHub.Texts.Page.tabIngs": {
+      "en": "Ingredients",
+      "zh": "食材",
+      "text": "Ingredientes"
+    },
+    "BrewingHub.Texts.Page.tabBarrels": {
+      "en": "Barrels",
+      "zh": "酿酒桶",
+      "text": "Barriles"
+    },
+    "BrewingHub.Texts.Page.tier0": {
+      "en": "Poor",
+      "zh": "劣质",
+      "text": "Baja calidad"
+    },
+    "BrewingHub.Texts.Page.tier1": {
+      "en": "Average",
+      "zh": "普通",
+      "text": "Común"
+    },
+    "BrewingHub.Texts.Page.tier2": {
+      "en": "Strong",
+      "zh": "烈性",
+      "text": "Fuerte"
+    },
+    "BrewingHub.Texts.Page.quality": {
+      "en": "Quality",
+      "zh": "品质",
+      "text": "Calidad"
+    },
+    "BrewingHub.Texts.Page.morale": {
+      "en": "Morale",
+      "zh": "心态",
+      "text": "Moral"
+    },
+    "BrewingHub.Texts.Page.satiety": {
+      "en": "Satiety",
+      "zh": "饱腹",
+      "text": "Saciedad"
+    },
+    "BrewingHub.Texts.Page.addFood": {
+      "en": "add food to see the drink",
+      "zh": "放入食材后显示酿出的酒",
+      "text": "añade comida para ver la bebida"
+    },
+    "BrewingHub.Texts.Page.nextAt": {
+      "en": "{0} at {1}",
+      "zh": "{1} 起为{0}",
+      "text": "{0} desde {1}"
+    },
+    "BrewingHub.Texts.Page.best": {
+      "en": "best drink",
+      "zh": "最好的酒",
+      "text": "la mejor bebida"
+    },
+    "BrewingHub.Texts.Page.makes": {
+      "en": "makes {0}",
+      "zh": "酿成{0}",
+      "text": "da {0}"
+    },
+    "BrewingHub.Texts.Page.over": {
+      "en": "over {0} satiety",
+      "zh": "共 {0} 饱腹",
+      "text": "en {0} de saciedad"
+    },
+    "BrewingHub.Texts.Page.wasted": {
+      "en": "{0} satiety is left over",
+      "zh": "{0} 饱腹装不满一瓶",
+      "text": "sobran {0} de saciedad"
+    },
+    "BrewingHub.Texts.Page.tooLittle": {
+      "en": "needs {0} satiety to start",
+      "zh": "至少需要 {0} 饱腹才能开始",
+      "text": "necesita {0} de saciedad para empezar"
+    },
+    "BrewingHub.Texts.Page.below": {
+      "en": "below {0}",
+      "zh": "低于 {0}",
+      "text": "menos de {0}"
+    },
+    "BrewingHub.Texts.Page.orMore": {
+      "en": "{0}+",
+      "zh": "{0} 及以上",
+      "text": "{0}+"
+    },
+    "BrewingHub.Texts.Page.readyIn": {
+      "en": "Ready in {0}",
+      "zh": "{0}后酿好",
+      "text": "Listo en {0}"
+    },
+    "BrewingHub.Texts.Page.startNow": {
+      "en": "Start now: ready in {0}",
+      "zh": "现在开始：{0}后酿好",
+      "text": "Si empiezas ahora: listo en {0}"
+    },
+    "BrewingHub.Texts.Page.toBag": {
+      "en": "to bag",
+      "zh": "回背包",
+      "text": "a la mochila"
+    },
+    "BrewingHub.Texts.Page.nAdd": {
+      "en": "Add {0} {1}: {2} x{3}",
+      "zh": "加入 {0} 份{1}：{2} x{3}",
+      "text": "Añadir {0} {1}: {2} x{3}"
+    },
+    "BrewingHub.Texts.Page.nRemove": {
+      "en": "Take out {0} {1}: {2} x{3}",
+      "zh": "取出 {0} 份{1}：{2} x{3}",
+      "text": "Sacar {0} {1}: {2} x{3}"
+    },
+    "BrewingHub.Texts.Page.again": {
+      "en": "Collect and brew again",
+      "zh": "取出并再酿一桶",
+      "text": "Recoger y repetir"
+    },
+    "BrewingHub.Texts.Page.againWhen": {
+      "en": "Brew again when collected",
+      "zh": "取出后再酿一桶",
+      "text": "Repetir al recoger"
+    },
+    "BrewingHub.Texts.Page.empty": {
+      "en": "Empty to bag",
+      "zh": "全部取回背包",
+      "text": "Vaciar en la mochila"
+    },
+    "BrewingHub.Texts.Page.spoilFirst": {
+      "en": "If two foods make an equally good barrel, the one closer to spoiling goes in.",
+      "zh": "两种食材酿出的一桶一样好时，优先放入快变质的那种。",
+      "text": "Si dos comidas dan un barril igual de bueno, entra la que está más cerca de pudrirse."
+    },
+    "BrewingHub.Texts.Page.freshFirst": {
+      "en": "If two foods make an equally good barrel, the fresher one goes in.",
+      "zh": "两种食材酿出的一桶一样好时，优先放入更新鲜的那种。",
+      "text": "Si dos comidas dan un barril igual de bueno, entra la más fresca."
+    },
+    "BrewingHub.Texts.Page.noPlan": {
+      "en": "Not enough fresh food for this drink",
+      "zh": "新鲜食材不够酿这种酒",
+      "text": "No hay suficiente comida fresca para esta bebida"
+    },
+    "BrewingHub.Texts.Page.load": {
+      "en": "Load",
+      "zh": "放入",
+      "text": "Cargar"
+    },
+    "BrewingHub.Texts.Page.loadNote": {
+      "en": "Load puts what is in the barrel back in your bag first, then fills it from the places shown.",
+      "zh": "「放入」会先把桶里的食材取回背包，再从显示的位置装桶。",
+      "text": "«Cargar» primero devuelve a tu mochila lo que hay en el barril y luego lo llena desde los sitios que se muestran."
+    },
+    "BrewingHub.Texts.Page.hoursShort": {
+      "en": "{0}h",
+      "zh": "{0}小时",
+      "text": "{0} h"
+    },
+    "BrewingHub.Texts.Page.daysHours": {
+      "en": "{0}d {1}h",
+      "zh": "{0}天{1}小时",
+      "text": "{0} d {1} h"
+    },
+    "BrewingHub.Texts.Page.recipesNote": {
+      "en": "The drink you get depends on the barrel's quality, which is its total morale divided by its total satiety. Each bottle takes {0} satiety, and a barrel holds up to {1} bottles.",
+      "zh": "酿出哪种酒取决于这桶的品质，也就是总心态除以总饱腹。每瓶需要 {0} 饱腹，一桶最多 {1} 瓶。",
+      "text": "La bebida que obtienes depende de la calidad del barril, que es su moral total dividida entre su saciedad total. Cada botella necesita {0} de saciedad, y en un barril caben hasta {1} botellas."
+    },
+    "BrewingHub.Texts.Page.band": {
+      "en": "quality {0}",
+      "zh": "品质 {0}",
+      "text": "calidad {0}"
+    },
+    "BrewingHub.Texts.Page.noneNow": {
+      "en": "can't make any now",
+      "zh": "现在酿不了",
+      "text": "ahora no puedes hacer"
+    },
+    "BrewingHub.Texts.Page.goodFor": {
+      "en": "Best foods",
+      "zh": "最适合的食材",
+      "text": "Mejores comidas"
+    },
+    "BrewingHub.Texts.Page.usedIn": {
+      "en": "Used in",
+      "zh": "可用于",
+      "text": "Se usa en"
+    },
+    "BrewingHub.Texts.Page.speedCut": {
+      "en": "Brewing time -{0}%",
+      "zh": "酿酒所需时间缩短{0}%",
+      "text": "Tiempo de fermentación -{0}%"
+    },
+    "BrewingHub.Texts.Page.perBottle": {
+      "en": "Satiety per bottle: {0}",
+      "zh": "每瓶所需饱腹：{0}",
+      "text": "Saciedad por botella: {0}"
+    },
+    "BrewingHub.Texts.Page.lines": {
+      "en": "The drink changes at quality {0} and {1}",
+      "zh": "品质到 {0} 和 {1} 时换成更好的酒",
+      "text": "La bebida cambia con calidad {0} y {1}"
+    },
+    "BrewingHub.Texts.Page.search": {
+      "en": "Search ingredients",
+      "zh": "搜索食材",
+      "text": "Buscar ingredientes"
+    },
+    "BrewingHub.Texts.Page.rawOnly": {
+      "en": "Raw food",
+      "zh": "生食材",
+      "text": "Comida cruda"
+    },
+    "BrewingHub.Texts.Page.haveOnly": {
+      "en": "Have",
+      "zh": "已有",
+      "text": "Tienes"
+    },
+    "BrewingHub.Texts.Page.colIng": {
+      "en": "Ingredient",
+      "zh": "食材",
+      "text": "Ingrediente"
+    },
+    "BrewingHub.Texts.Page.colTo": {
+      "en": "to {0}",
+      "zh": "到{0}",
+      "text": "a {0}"
+    },
+    "BrewingHub.Texts.Page.colKeeps": {
+      "en": "stays {0}",
+      "zh": "保持{0}",
+      "text": "sigue en {0}"
+    },
+    "BrewingHub.Texts.Page.ingsNote": {
+      "en": "{0} of {1} ingredients. Click a row to add one to the barrel.",
+      "zh": "共 {1} 种食材，显示 {0} 种。点击一行可放一份进桶。",
+      "text": "{0} de {1} ingredientes. Haz clic en una fila para añadir uno al barril."
+    },
+    "BrewingHub.Texts.Page.emptyBarrel": {
+      "en": "Empty",
+      "zh": "空",
+      "text": "Vacío"
+    },
+    "BrewingHub.Texts.Page.hoursLeft": {
+      "en": "{0} left",
+      "zh": "还剩 {0}",
+      "text": "Quedan: {0}"
+    },
+    "BrewingHub.Texts.Page.ready": {
+      "en": "Ready",
+      "zh": "已酿好",
+      "text": "Listo"
+    },
+    "BrewingHub.Texts.Page.collect": {
+      "en": "Collect",
+      "zh": "取出",
+      "text": "Recoger"
+    },
+    "BrewingHub.Texts.Page.thisOne": {
+      "en": "(this one)",
+      "zh": "（当前）",
+      "text": "(este)"
+    },
+    "BrewingHub.Texts.Page.tipMorale": {
+      "en": "Morale {0}, quality {1}",
+      "zh": "心态 {0}，品质 {1}",
+      "text": "Moral {0}, calidad {1}"
+    },
+    "BrewingHub.Texts.Page.tipAlone": {
+      "en": "On its own: {0}, {1} per bottle",
+      "zh": "单独酿：{0}，每瓶 {1} 个",
+      "text": "Por sí solo: {0}, {1} por botella"
+    },
+    "BrewingHub.Texts.Page.startedWith": {
+      "en": "In the barrel: {0}",
+      "zh": "桶中：{0}",
+      "text": "En el barril: {0}"
+    },
+    "BrewingHub.Texts.Page.listComma": {
+      "en": ", ",
+      "zh": "、",
+      "text": ", "
+    },
+    "BrewingHub.Texts.Page.moreFills": {
+      "en": "Add {0} more for bottle {1}",
+      "zh": "再加 {0} 可装满第 {1} 瓶",
+      "text": "Añade {0} más para la botella {1}"
+    },
+    "BrewingHub.Texts.Page.full": {
+      "en": "The barrel is full at {0} bottles",
+      "zh": "酿酒桶最多 {0} 瓶，已满",
+      "text": "El barril está lleno con {0} botellas"
+    },
+    "BrewingHub.Texts.Page.colPer": {
+      "en": "Per bottle",
+      "zh": "每瓶",
+      "text": "Por botella"
+    },
+    "BrewingHub.Texts.Page.loadStart": {
+      "en": "Load and start",
+      "zh": "放入并开始",
+      "text": "Cargar e iniciar"
+    },
+    "BrewingHub.Texts.Page.goesIn": {
+      "en": "What goes in",
+      "zh": "放入的食材",
+      "text": "Qué se mete"
+    },
+    "BrewingHub.Texts.Page.recipeFoods": {
+      "en": "Foods it can take",
+      "zh": "可用的食材",
+      "text": "Comidas que admite"
+    },
+    "BrewingHub.Texts.Page.recipeRule": {
+      "en": "Only these foods go in. Each bottle takes {0} satiety, and a barrel holds up to {1} bottles.",
+      "zh": "只能放入这些食材。每瓶需要 {0} 饱腹，一桶最多 {1} 瓶。",
+      "text": "Solo se pueden meter estas comidas. Cada botella necesita {0} de saciedad, y en un barril caben hasta {1} botellas."
+    },
+    "BrewingHub.Texts.Page.takesTime": {
+      "en": "ready in {0}",
+      "zh": "{0}后酿好",
+      "text": "listo en {0}"
+    },
+    "BrewingHub.Texts.Page.owned": {
+      "en": "you have {0}",
+      "zh": "你有 {0} 瓶",
+      "text": "tienes {0}"
+    },
+    "BrewingHub.Texts.Page.perN": {
+      "en": "{0} per bottle",
+      "zh": "每瓶 {0} 个",
+      "text": "{0} por botella"
+    },
+    "BrewingHub.Texts.Page.haveN": {
+      "en": "have {0}",
+      "zh": "已有 {0}",
+      "text": "tienes {0}"
+    },
+    "BrewingHub.Texts.Page.withThese": {
+      "en": "with {0}",
+      "zh": "搭配{0}",
+      "text": "con {0}"
+    },
+    "BrewingHub.Texts.Page.soon": {
+      "en": "spoils soon",
+      "zh": "快变质了",
+      "text": "se pudre pronto"
+    },
+    "BrewingHub.Texts.Page.spoilsIn": {
+      "en": "spoils in {0}",
+      "zh": "{0}后变质",
+      "text": "se pudre en {0}"
+    },
+    "BrewingHub.Texts.Page.better": {
+      "en": "What would make it better",
+      "zh": "这样能酿得更好",
+      "text": "Cómo mejorarlo"
+    },
+    "BrewingHub.Texts.Page.nReady": {
+      "en": "{0} ready",
+      "zh": "{0} 桶已酿好",
+      "text": "Listos: {0}"
+    },
+    "BrewingHub.Texts.Page.brewHere": {
+      "en": "Brew",
+      "zh": "酿造",
+      "text": "Fermentar"
+    },
+    "BrewingHub.Texts.Page.againShort": {
+      "en": "Brew again",
+      "zh": "再酿一桶",
+      "text": "Repetir"
+    },
+    "BrewingHub.Texts.PageCounts.bottles.One": {
+      "en": "{0} bottle",
+      "zh": "{0} 瓶",
+      "text": "{0} botella"
+    },
+    "BrewingHub.Texts.PageCounts.bottles.Many": {
+      "en": "{0} bottles",
+      "zh": "{0} 瓶",
+      "text": "{0} botellas",
+      "counts": {
+        "one": "{0} botella",
+        "other": "{0} botellas"
+      }
+    },
+    "BrewingHub.Texts.PageCounts.asks.One": {
+      "en": "Asked for in {0} relief request",
+      "zh": "{0} 个救济委托需要它",
+      "text": "Se pide en {0} petición de ayuda"
+    },
+    "BrewingHub.Texts.PageCounts.asks.Many": {
+      "en": "Asked for in {0} relief requests",
+      "zh": "{0} 个救济委托需要它",
+      "text": "Se pide en {0} peticiones de ayuda",
+      "counts": {
+        "one": "Se pide en {0} petición de ayuda",
+        "other": "Se pide en {0} peticiones de ayuda"
+      }
+    },
+    "BrewingHub.about.Name": {
+      "en": "Brewing Hub",
+      "zh": "酿酒中心",
+      "text": "Brewing Hub"
+    },
+    "BrewingHub.about.Description": {
+      "en": "A better brewing barrel screen. As you fill a barrel, it shows the drink, the quality, the bottles and the brewing time, with one-click changes that make a better drink or one more bottle. Brew now shows the best barrel of Poor, Average and Strong you can make from your bag and home storage, and Load fills it for you. The Recipes, Ingredients and Barrels tabs show what each drink is for, the numbers for each food and every barrel in your base. Collect and brew again in one click, or set a barrel to brew again when collected.",
+      "zh": "更好的酿酒桶界面。装桶时直接显示酿出的酒、品质、瓶数和酿造时间，并提供一键调整，酿出更好的酒或多一瓶。「现在能酿」显示用背包和家中储物能酿出的劣质、普通和烈性酒的最佳一桶，点「放入」即可装桶。「酒谱」「食材」「酿酒桶」标签页显示每种酒的用途、每种食材的数值，以及基地里的每个酿酒桶。一键取出并再酿一桶，或设置酿酒桶取出后自动再酿。",
+      "text": "Una pantalla mejor para el barril de fermentación. Mientras llenas un barril, muestra la bebida, la calidad, las botellas y el tiempo de fermentación, con cambios de un clic que dan una bebida mejor o una botella más. «Fermentar ahora» muestra el mejor barril de «Baja calidad», «Común» y «Fuerte» que puedes hacer con tu mochila y el almacenamiento de casa, y «Cargar» lo llena por ti. Las pestañas «Recetas», «Ingredientes» y «Barriles» muestran para qué sirve cada bebida, los números de cada comida y todos los barriles de tu base. Recoge y repite con un clic, o configura un barril para que vuelva a fermentar al recogerlo."
+    },
+    "BrewingHub.config.Diagnostics.LogToFile": {
+      "en": "When true, what Brewing Hub does is also written to BepInEx\\brewing-hub.log, which is kept between game starts. Turn it on when reporting a problem.",
+      "zh": "设为 true 时，Brewing Hub 的操作也会写入 BepInEx\\brewing-hub.log，该文件在重启游戏后保留。报告问题时再打开。",
+      "text": "Si está activado, lo que hace Brewing Hub también se escribe en BepInEx\\brewing-hub.log, que se conserva al reiniciar el juego. Actívalo cuando vayas a informar de un problema."
+    },
+    "BrewingHub.config.General.FillSpoilingFirst": {
+      "en": "When true, the food closest to spoiling goes in first. When false, the freshest food goes in first. Load always picks the barrel with the most bottles from the fewest foods and the least waste, so this only decides between foods that make an equally good barrel. Adding one food at a time, with a one-click button or a row on Ingredients, takes from the stack closest to spoiling, or the freshest.",
+      "zh": "设为 true 时，优先放入快变质的食材。设为 false 时，优先放入最新鲜的食材。「放入」总是选瓶数最多、所用食材最少、浪费最少的一桶，所以这项只在两种食材能酿出一样好的一桶时起作用。一次加入一份（一键按钮或在「食材」里点一行）时，也会从最快变质（或最新鲜）的那一堆取。",
+      "text": "Si está activado, entra primero la comida más cercana a pudrirse. Si está desactivado, entra primero la más fresca. «Cargar» siempre elige el barril con más botellas, menos comidas y menos desperdicio, así que esto solo decide entre comidas que dan un barril igual de bueno. Al añadir comida de una en una, con un botón de un clic o una fila de «Ingredientes», se toma de la pila más cercana a pudrirse o de la más fresca."
+    },
+    "BrewingHub.config.General.PutBottlesAway": {
+      "en": "When true, collecting a barrel moves every bottle of that drink in your bag to a home storage that already holds it. With no such storage, they stay in your bag.",
+      "zh": "设为 true 时，取出一桶酒时会把背包里所有这种酒移到已经放有这种酒的家中储物里。没有这样的储物时，酒留在背包里。",
+      "text": "Si está activado, al recoger un barril todas las botellas de esa bebida que lleves en la mochila pasan a un almacenamiento de casa que ya tenga alguna. Si no hay ninguno, se quedan en tu mochila."
+    },
+    "BrewingHub.config.Interface.UiScale": {
+      "en": "How big Brewing Hub's windows, panels and messages are, in percent, from 75 to 200. Set it to 0 to use the UiScale setting from Exiled's Toolkit instead.",
+      "zh": "Brewing Hub 的窗口、面板和提示的大小（百分比），范围 75 到 200。设为 0 时改用 Exiled's Toolkit 的 UiScale 设置。",
+      "text": "El tamaño de las ventanas, los paneles y los mensajes de Brewing Hub, en porcentaje, de 75 a 200. Ponlo en 0 para usar el ajuste UiScale de Exiled's Toolkit."
+    }
+  }
+}
