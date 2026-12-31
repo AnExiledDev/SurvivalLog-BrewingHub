@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace BrewingHub.Core;
 
@@ -8,7 +9,9 @@ namespace BrewingHub.Core;
 /// cap, and the hours a brew takes (a base, more per satiety, a cap, and the brewing speed talent's cut). A brew
 /// starts once the barrel holds one bottle's worth of satiety. AgedRatio is the aged brew plan card's bonus, 0 when
 /// the player has none or used it: the next brew that matches no recipe comes out one drink better and takes that
-/// much longer. Recipes are the brew recipe table in the order the game checks it.
+/// much longer. Recipes are the brew recipe table in the order the game checks it. TopTier is the best drink by
+/// quality, TimePercent the brewing time against the barrel's, and KeepsLeftovers means the food no bottle needs stays
+/// inside: all three only differ from the barrel's for a Brewing Expanded stand.
 /// </summary>
 public sealed record Rules(
     double Low,
@@ -20,12 +23,39 @@ public sealed record Rules(
     double HourMax,
     double SpeedCut,
     double AgedRatio = 0,
-    IReadOnlyList<BrewRecipe>? Recipes = null)
+    IReadOnlyList<BrewRecipe>? Recipes = null,
+    int TopTier = 2,
+    int TimePercent = 100,
+    bool KeepsLeftovers = false)
 {
     /// <summary>The values the game ships with and falls back to (Brew_* global settings, no talents).</summary>
     public static readonly Rules Shipped = new(0, 0.5, 25, 9, 24, 0.48, 168, 0);
 
     public double Capacity => MaxBottles * PerBottle;
+
+    /// <summary>These rules for one barrel: a Brewing Expanded stand has limits of its own, a Brewing Barrel has none.</summary>
+    public Rules For(StandLimits? stand)
+    {
+        if (stand == null) return this;
+
+        return this with
+        {
+            MaxBottles = stand.Most(MaxBottles),
+            Recipes = stand.NamedDrinks ? Recipes?.Select(recipe => recipe with { MaxBottles = stand.Most(recipe.MaxBottles) }).ToList() : null,
+            TopTier = stand.HighProof ? 2 : 1,
+            TimePercent = stand.TimePercent,
+            KeepsLeftovers = stand.KeepsLeftovers,
+        };
+    }
+}
+
+/// <summary>What a Brewing Expanded stand does differently from the Brewing Barrel. Bottles is what it makes where the barrel makes 9.</summary>
+public sealed record StandLimits(int Bottles, int TimePercent, bool HighProof, bool NamedDrinks, bool KeepsLeftovers)
+{
+    private const int BarrelBottles = 9;
+
+    /// <summary>The stand's bottle cap when the barrel's is this, rounded the way Brewing Expanded rounds it.</summary>
+    public int Most(int barrel) => Math.Max(1, (int)Math.Round(barrel * (double)Bottles / BarrelBottles, MidpointRounding.AwayFromZero));
 }
 
 /// <summary>
@@ -207,9 +237,9 @@ public enum BarrelState
 
 /// <summary>
 /// A brewing barrel in the base: its state, the drink and bottles it is making or has made, the hours left and in all,
-/// and what is in it now.
+/// and what is in it now. Stand is set when it is one of Brewing Expanded's.
 /// </summary>
-public sealed record Barrel(long FurnitureId, string Name, BarrelState State, bool IsLocked, int ResultItemId, int ResultCount, int RemainHours, int TotalHours, IReadOnlyList<Stack> Contents);
+public sealed record Barrel(long FurnitureId, string Name, BarrelState State, bool IsLocked, int ResultItemId, int ResultCount, int RemainHours, int TotalHours, IReadOnlyList<Stack> Contents, StandLimits? Stand = null);
 
 /// <summary>
 /// Everything one read of the game gives: the player (whose bag takes what comes out of a barrel), the rules, the
@@ -229,6 +259,9 @@ public sealed record Cellar(
     IReadOnlyDictionary<int, int>? Bottles = null)
 {
     public Barrel? Open => OpenId is { } id ? BarrelOf(id) : null;
+
+    /// <summary>The rules of the barrel whose screen is open.</summary>
+    public Rules OpenRules => Rules.For(Open?.Stand);
 
     public Barrel? BarrelOf(long furnitureId)
     {

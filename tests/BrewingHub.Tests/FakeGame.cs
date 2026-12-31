@@ -184,6 +184,8 @@ internal sealed class FakeBarrel
 
     public List<Stack> Contents { get; } = new();
 
+    public StandLimits? Stand { get; set; }
+
     /// <summary>Brewing a drink, as the game's start leaves it.</summary>
     public FakeBarrel Brewing(int drink, int bottles)
     {
@@ -204,5 +206,5 @@ internal sealed class FakeBarrel
         return this;
     }
 
-    public Barrel ToBarrel() => new(Id, Name, State, IsLocked, ResultItemId, ResultCount, Remain, Total, Contents.ToList());
+    public Barrel ToBarrel() => new(Id, Name, State, IsLocked, ResultItemId, ResultCount, Remain, Total, Contents.ToList(), Stand);
 }

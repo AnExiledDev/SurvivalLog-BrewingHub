@@ -36,7 +36,7 @@ public static class BrewView
     public static string State(Cellar cellar, BrewExtras extras) => Json.Object(json =>
     {
         var open = cellar.Open;
-        var rules = cellar.Rules;
+        var rules = cellar.OpenRules;
         var mix = cellar.OpenMix;
         var brew = BrewMath.Of(rules, mix);
         var contents = open?.Contents ?? Array.Empty<Stack>();
@@ -229,6 +229,7 @@ public static class BrewView
         json.WriteNumber("max", rules.MaxBottles);
         json.WriteNumber("min", Round(rules.PerBottle));
         json.WriteNumber("speed", Round(rules.SpeedCut));
+        json.WriteNumber("top", rules.TopTier);
         json.WriteEndObject();
     }
 
@@ -317,13 +318,13 @@ public static class BrewView
     }
 
     /// <summary>
-    /// For each food: how many more lift the barrel to the next drink, or, once it is Strong, how many keep it Strong.
+    /// For each food: how many more lift the barrel to the next drink, or, once it is the best one, how many keep it there.
     /// A food that 20 do not lift is left out.
     /// </summary>
     private static void WriteReach(Utf8JsonWriter json, Catalog catalog, Rules rules, Mix mix, Brew brew)
     {
-        var isTop = brew.Count > 0 && brew.Tier == 2;
-        var target = brew.Count > 0 ? Math.Min(2, brew.Tier + 1) : 2;
+        var isTop = brew.Count > 0 && brew.Tier == rules.TopTier;
+        var target = brew.Count > 0 ? Math.Min(rules.TopTier, brew.Tier + 1) : rules.TopTier;
 
         json.WriteNumber("reachTier", target);
         json.WriteBoolean("reachKeeps", isTop);

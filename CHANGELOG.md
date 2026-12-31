@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+
+- Works with the Small and Large Brewing Stands from my new Brewing Expanded mod. Each stand is filled for as many bottles as it can make, and its brewing time and drinks are right on the screen.
+- Made for Survival Log 1.3.26018.
+
 ## 0.4.2
 
 - Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.

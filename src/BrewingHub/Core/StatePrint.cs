@@ -13,7 +13,7 @@ public static class StatePrint
     public static ulong Of(Cellar cellar, BrewExtras extras)
     {
         var print = new Print();
-        var rules = cellar.Rules;
+        var rules = cellar.OpenRules;
 
         print.Add(rules.Low);
         print.Add(rules.High);
@@ -24,6 +24,9 @@ public static class StatePrint
         print.Add(rules.HourMax);
         print.Add(rules.SpeedCut);
         print.Add(rules.AgedRatio);
+        print.Add(rules.TopTier);
+        print.Add(rules.TimePercent);
+        print.Add(rules.KeepsLeftovers ? 1 : 0);
         print.Add(rules.Recipes?.Count ?? 0);
 
         for (var i = 0; rules.Recipes != null && i < rules.Recipes.Count; i++)

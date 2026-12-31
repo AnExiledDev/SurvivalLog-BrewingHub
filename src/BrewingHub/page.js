@@ -104,14 +104,17 @@
 
   function tierName(tier) { return say('tier' + tier); }
 
-  function rules() { return st.rules || { low: 0, high: 0.5, per: 25, max: 9, min: 25, speed: 0 }; }
+  function rules() { return st.rules || { low: 0, high: 0.5, per: 25, max: 9, min: 25, speed: 0, top: 2 }; }
+
+  // The best drink by quality here: a stand from Brewing Expanded may stop at Common.
+  function top() { var t = rules().top; return t == null ? STRONG : t; }
 
   function tierOf(quality) {
     var r = rules();
 
     if (quality < r.low) return 0;
 
-    return quality < r.high ? 1 : 2;
+    return quality < r.high ? 1 : top();
   }
 
   // How many of a food fill one bottle.
@@ -146,7 +149,7 @@
     var r = rules();
 
     if (tier === 0) return say('below', fmt(r.low));
-    if (tier === 1) return fmt(r.low) + ' - ' + fmt(r.high);
+    if (tier === 1) return top() === 1 ? say('orMore', fmt(r.low)) : fmt(r.low) + ' - ' + fmt(r.high);
 
     return say('orMore', fmt(r.high));
   }
@@ -896,7 +899,7 @@
   // The foods that make a drink best: the most satiety, and for the better drinks the most morale on top.
   function topFor(tier) {
     var r = rules();
-    var key = r.low + ':' + r.high;
+    var key = r.low + ':' + r.high + ':' + top();
 
     if (best.key !== key) best = { key: key, lists: [] };
     if (best.lists[tier]) return best.lists[tier];
@@ -935,7 +938,7 @@
     L.cls(n.raw, 'ex-chip' + (ui.rawOnly ? ' on' : ''));
     L.cls(n.mine, 'ex-chip' + (ui.haveOnly ? ' on' : ''));
     Object.keys(n.sorts).forEach(function (key) { L.cls(n.sorts[key], ui.sort === key ? 'on' : ''); });
-    L.text(n.reachHead, st.reachKeeps ? say('colKeeps', tierName(STRONG)) : say('colTo', tierName(st.reachTier == null ? STRONG : st.reachTier)));
+    L.text(n.reachHead, st.reachKeeps ? say('colKeeps', tierName(top())) : say('colTo', tierName(st.reachTier == null ? top() : st.reachTier)));
     L.text(n.note, say('ingsNote', foods.length, cat.ingList.length));
     L.list(n.list, shown, function (i) { return i.id; }, function (food) { return ingredientRow(p, food); }, function (row, food) { drawIngredient(L, row, food); });
 
@@ -981,7 +984,7 @@
     var m = mix();
     var r = rules();
     var has = m.count > 0;
-    var next = !has ? say('addFood') : m.recipe ? say('makes', thing(m.recipe).name) : m.tier < STRONG ? say('nextAt', tierName(m.tier + 1), fmt(m.tier === 0 ? r.low : r.high)) : say('best');
+    var next = !has ? say('addFood') : m.recipe ? say('makes', thing(m.recipe).name) : m.tier < top() ? say('nextAt', tierName(m.tier + 1), fmt(m.tier === 0 ? r.low : r.high)) : say('best');
     var fills = '';
     var more = '';
 

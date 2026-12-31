@@ -546,7 +546,8 @@ internal sealed class GameBrewing : IBrewGame
             brew?.ResultCount ?? 0,
             brew == null || state != BarrelState.Brewing ? 0 : brew.GetRemainHours(nowHour),
             brew?.TotalHours ?? 0,
-            contents);
+            contents,
+            BrewingStands.LimitsOf(furniture.AgentConfigId));
     }
 
     /// <summary>

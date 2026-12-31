@@ -37,9 +37,10 @@ public static class BrewRun
         if (!TryIdle(game, furnitureId, isChinese, out var cellar, out var barrel, out var refusal)) return refusal;
 
         var drink = DrinkName(cellar, goal, isChinese);
+        var rules = cellar.Rules.For(barrel.Stand);
         var pool = cellar.Stock.Concat(barrel.Contents);
 
-        if (Planner.For(cellar.Rules, pool, goal, isSpoilingFirst, cellar.CanSplit) == null) return new Pressed(false, Texts.NotEnough.Say(isChinese, drink));
+        if (Planner.For(rules, pool, goal, isSpoilingFirst, cellar.CanSplit) == null) return new Pressed(false, Texts.NotEnough.Say(isChinese, drink));
 
         if (barrel.Contents.Count > 0)
         {
@@ -49,7 +50,7 @@ public static class BrewRun
             cellar = again;
         }
 
-        var plan = Planner.For(cellar.Rules, cellar.Stock, goal, isSpoilingFirst, cellar.CanSplit);
+        var plan = Planner.For(rules, cellar.Stock, goal, isSpoilingFirst, cellar.CanSplit);
 
         if (plan == null) return new Pressed(false, Texts.NotEnough.Say(isChinese, drink));
 

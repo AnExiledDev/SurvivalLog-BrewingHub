@@ -57,7 +57,7 @@ public static class BrewMath
     {
         if (quality < rules.Low) return 0;
 
-        return quality < rules.High ? 1 : 2;
+        return quality < rules.High ? 1 : rules.TopTier;
     }
 
     /// <summary>The tier a mix brews, the same as Of(rules, mix).Tier without building the whole brew.</summary>
@@ -65,7 +65,7 @@ public static class BrewMath
     {
         var tier = TierOf(rules, QualityOf(mix));
 
-        return IsAged(rules, tier) && RecipeOf(rules, mix) == null ? tier + 1 : tier;
+        return IsAged(rules, tier) && RecipeOf(rules, mix) == null ? Math.Min(rules.TopTier, tier + 1) : tier;
     }
 
     /// <summary>The first recipe, in the game's order, that the mix matches; null for none.</summary>
@@ -97,15 +97,21 @@ public static class BrewMath
             ? Hours(recipe.HourBase, recipe.HourPerSatiety, recipe.HourMax, 0, rules.SpeedCut, mix.Sat)
             : Hours(rules.HourBase, rules.HourPerSatiety, rules.HourMax, isAged ? rules.AgedRatio : 0, rules.SpeedCut, mix.Sat);
 
+        if (rules.TimePercent != 100) hours = Math.Max(1, (int)Math.Round(hours * rules.TimePercent / 100.0, MidpointRounding.AwayFromZero));
+
+        // A stand that keeps its leftovers still uses up a rest too small for another bottle.
+        var left = Math.Max(0, mix.Sat - used);
+        var wasted = rules.KeepsLeftovers && left >= perBottle ? 0 : left;
+
         return new Brew(
             mix.Sat,
             mix.Mood,
             quality,
-            isAged ? tier + 1 : tier,
+            isAged ? Math.Min(rules.TopTier, tier + 1) : tier,
             mix.Count > 0 ? bottles : 0,
             canStart,
             hours,
-            canStart ? Math.Max(0, mix.Sat - used) : 0,
+            canStart ? wasted : 0,
             nextBottle,
             mix.Count,
             recipe?.ProductId ?? 0,
@@ -140,12 +146,12 @@ public static class BrewMath
         return null;
     }
 
-    /// <summary>For a Strong mix: how many of an item can go in and keep it Strong, up to the cap of 9.</summary>
+    /// <summary>For a mix that makes the best drink: how many of an item can go in and keep it that way, up to the cap of 9.</summary>
     public static int KeepsTop(Rules rules, Mix mix, double sat, double mood)
     {
         var n = 0;
 
-        while (n < 9 && TierOf(rules, mix.Add(sat, mood, n + 1)) == 2) n++;
+        while (n < 9 && TierOf(rules, mix.Add(sat, mood, n + 1)) == rules.TopTier) n++;
 
         return n;
     }
