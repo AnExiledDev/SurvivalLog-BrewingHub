@@ -148,6 +148,7 @@
   function bandText(tier) {
     var r = rules();
 
+    if (tier > top()) return '-';
     if (tier === 0) return say('below', fmt(r.low));
     if (tier === 1) return top() === 1 ? say('orMore', fmt(r.low)) : fmt(r.low) + ' - ' + fmt(r.high);
 
