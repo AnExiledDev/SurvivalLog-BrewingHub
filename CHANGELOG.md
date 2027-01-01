@@ -2,7 +2,7 @@
 
 ## 0.4.3
 
-- Works with the Small and Large Brewing Stands from my new Brewing Expanded mod. Each stand is filled for as many bottles as it can make, and its brewing time and drinks are right on the screen.
+- Ready for the Small and Large Brewing Stands in Brewing Expanded, a mod of mine that isn't out yet. Each stand will be filled for as many bottles as it can make, with its own brewing time and drinks on the screen.
 - Made for Survival Log 1.3.26018.
 
 ## 0.4.2
